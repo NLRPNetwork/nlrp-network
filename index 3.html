@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NLRP Network</title>
+<style>
+:root{--bg:#0b0c10;--p:#14161d;--l:#272b36;--m:#8f98aa;--r:#d83b4a;--t:#f2f3f6;--g:#3fb67a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:#0e1016;border-bottom:1px solid var(--l);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;letter-spacing:1px}.logo b{color:var(--r)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}nav button{flex:none;background:none;border:0;color:var(--m);padding:10px 12px;border-bottom:3px solid transparent;font:inherit}nav button.on{color:var(--t);border-color:var(--r)}
+main{padding:14px;max-width:760px;margin:auto}.c{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:14px;margin:0 0 12px}
+h2{margin:0 0 10px;font-size:20px}h3{margin:0 0 6px;font-size:16px}.m{color:var(--m);font-size:13px}.big{font-size:30px;font-weight:800;color:var(--g)}
+input,select,textarea{width:100%;background:#090a0f;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:11px;margin:4px 0 8px;font:inherit}
+button.b{background:var(--r);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;margin:2px 4px 2px 0}button.g{background:#232836}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--l)}.row:first-of-type{border:0}
+.tag{font-size:12px;background:#232836;border-radius:20px;padding:2px 9px;color:var(--m)}#msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#222;border:1px solid var(--r);border-radius:8px;padding:10px;display:none;z-index:9}
+.auth{max-width:380px;margin:12vh auto;padding:14px}
+</style></head><body>
+<div id="app"></div><div id="msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://hntyjabqupdmlxsrmpnk.supabase.co", SUPABASE_KEY="sb_publishable_GMC3NoeIoZha3hkNbRYWhA_VQhzbs7f";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=i=>document.getElementById(i), v=i=>$(i).value.trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString();
+let me=null,tab='home',P={};
+const staff=()=>['staff','owner'].includes(me.role), train=()=>['trainer','staff','owner'].includes(me.role), host=()=>['host','staff','owner'].includes(me.role);
+function say(t){const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
+async function run(p,ok){const r=await p;if(r.error){say(r.error.message);return false}if(ok)say(ok);return true}
+async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return authView();
+ const {data}=await db.from('profiles').select('*').eq('id',session.user.id).single();if(!data)return authView();me=data;shell()}
+function authView(signup){$('app').innerHTML=`<div class="auth"><h2 class="logo">NLRP <b>Network</b></h2><p class="m">${signup?'Create your account':'Log in to the community'}</p><input id="u" placeholder="Username" autocapitalize="none"><input id="p" type="password" placeholder="Password (6+ characters)"><button class="b" onclick="${signup?'signup()':'login()'}">${signup?'Sign up':'Log in'}</button><button class="b g" onclick="authView(${!signup})">${signup?'Back to log in':'Create account'}</button></div>`}
+const mail=u=>u.toLowerCase().replace(/[^a-z0-9_]/g,'')+'@nlrpnetwork.com';
+async function signup(){const u=v('u'),p=v('p');if(u.length<3)return say('Username needs 3+ letters');if(await run(db.auth.signUp({email:mail(u),password:p,options:{data:{username:u}}})))login()}
+async function login(){if(await run(db.auth.signInWithPassword({email:mail(v('u')),password:v('p')})))start()}
+async function logout(){await db.auth.signOut();me=null;authView()}
+const TABS=[['home','Home'],['bank','Bank'],['shop','Shop'],['ps5','PS5'],['ps4','PS4'],['train','Training'],['voice','Voice'],['staff','Staff']];
+function shell(){$('app').innerHTML=`<header><div class="top"><span class="logo">NLRP <b>Network</b></span><span class="m">${esc(me.username)} <span class="tag">${me.role}</span> <a href="#" onclick="logout();return false" style="color:var(--r)">Log out</a></span></div><nav>${TABS.filter(t=>t[0]!=='staff'||staff()).map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav></header><main id="main"></main>`;show()}
+function go(t){tab=t;shell()}
+async function show(){const {data:ps}=await db.from('profiles').select('id,username,role,balance');P={};(ps||[]).forEach(p=>P[p.id]=p);me=P[me.id]||me;
+ const f={home,bank,shop,ps5:()=>sess('PS5'),ps4:()=>sess('PS4'),train:training,voice,staff:staffTab}[tab];$('main').innerHTML=await f()}
+const nm=id=>P[id]?esc(P[id].username):'Bank';
+async function home(){const {data:a}=await db.from('announcements').select('*').eq('kind','general').order('created_at',{ascending:false}).limit(10);
+ return `<div class="c"><h2>Welcome, ${esc(me.username)}</h2><div class="m">Your balance</div><div class="big">${money(me.balance)}</div></div>
+ ${staff()?`<div class="c"><h3>Post an announcement</h3><textarea id="an" rows="3" placeholder="Write your announcement"></textarea><button class="b" onclick="post('general','an')">Post</button></div>`:''}
+ <div class="c"><h3>Announcements</h3>${(a||[]).map(x=>`<div class="row"><div>${esc(x.body)}<div class="m">${nm(x.author_id)} · ${new Date(x.created_at).toLocaleDateString()}</div></div>${staff()?`<button class="b g" onclick="del('announcements',${x.id})">Delete</button>`:''}</div>`).join('')||'<p class="m">No announcements yet.</p>'}</div>`}
+async function post(kind,id){const body=v(id);if(!body)return say('Write something first');if(await run(db.from('announcements').insert({kind,body,author_id:me.id}),'Posted'))show()}
+async function del(t,id){if(await run(db.from(t).delete().eq('id',id)))show()}
+async function bank(){const {data:t}=await db.from('transactions').select('*').order('created_at',{ascending:false}).limit(25);
+ return `<div class="c"><h2>Bank</h2><div class="big">${money(me.balance)}</div></div><div class="c"><h3>Send money</h3><input id="to" placeholder="Username" autocapitalize="none"><input id="amt" type="number" placeholder="Amount"><input id="note" placeholder="Note (optional)"><button class="b" onclick="sendMoney()">Send</button></div>
+ <div class="c"><h3>History</h3>${(t||[]).filter(x=>x.from_id===me.id||x.to_id===me.id).map(x=>`<div class="row"><div>${x.from_id===me.id?'Sent to '+nm(x.to_id):'Received from '+nm(x.from_id)}<div class="m">${esc(x.note)}</div></div><b style="color:${x.from_id===me.id?'var(--r)':'var(--g)'}">${x.from_id===me.id?'-':'+'}${money(x.amount)}</b></div>`).join('')||'<p class="m">No transactions yet.</p>'}</div>`}
+async function sendMoney(){if(await run(db.rpc('send_money',{to_name:v('to'),amt:+v('amt'),note:v('note')}),'Money sent'))show()}
+async function shop(){const [i,inv,o]=await Promise.all([db.from('items').select('*').order('name'),db.from('inventory').select('*,items(name)').eq('user_id',me.id).gt('qty',0),db.from('offers').select('*,items(name)').eq('status','pending')]);
+ const mine=(o.data||[]).filter(x=>x.to_id===me.id);
+ return `<div class="c"><h2>Shop</h2>${(i.data||[]).map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="m">${esc(x.description)}</div></div><button class="b" onclick="buy(${x.id})">${money(x.price)}</button></div>`).join('')||'<p class="m">No items yet.</p>'}</div>
+ ${mine.length?`<div class="c"><h3>Offers for you</h3>${mine.map(x=>`<div class="row"><div>${nm(x.from_id)} offers ${esc(x.items.name)} for ${money(x.price)}</div><div><button class="b" onclick="resp(${x.id},true)">Accept</button><button class="b g" onclick="resp(${x.id},false)">Decline</button></div></div>`).join('')}</div>`:''}
+ <div class="c"><h3>Your items</h3>${(inv.data||[]).map(x=>`<div class="row"><span>${esc(x.items.name)} x${x.qty}</span><button class="b g" data-n="${esc(x.items.name)}" onclick="pick(${x.item_id},this.dataset.n)">Sell</button></div>`).join('')||'<p class="m">You own nothing yet.</p>'}
+ <p class="m">Selling: <b id="oi">pick an item above</b></p><input id="ot" placeholder="Send offer to (username)" autocapitalize="none"><input id="op" type="number" placeholder="Price"><button class="b" onclick="offer()">Send offer</button></div>
+ ${staff()?`<div class="c"><h3>Add shop item</h3><input id="in" placeholder="Name"><input id="ip" type="number" placeholder="Price"><input id="id" placeholder="Description"><button class="b" onclick="addItem()">Add item</button></div>`:''}`}
+let sel=null,LK={};function pick(i,n){sel=i;$('oi').textContent=n}
+async function buy(id){if(await run(db.rpc('buy_item',{iid:id}),'Purchased'))show()}
+async function offer(){if(!sel)return say('Pick an item to sell first');if(await run(db.rpc('make_offer',{to_name:v('ot'),iid:sel,p:+v('op')}),'Offer sent'))show()}
+async function resp(id,ok){if(await run(db.rpc('respond_offer',{oid:id,ok}),ok?'Item bought':'Declined'))show()}
+async function addItem(){if(await run(db.from('items').insert({name:v('in'),price:+v('ip'),description:v('id')}),'Item added'))show()}
+async function sess(pl){const {data:s}=await db.from('sessions').select('*,session_members(user_id)').eq('platform',pl).neq('status','closed').order('created_at',{ascending:false});
+ return `<div class="c"><h2>${pl} sessions</h2>${(s||[]).map(x=>{const j=x.session_members.some(m=>m.user_id===me.id),n=x.session_members.length;return `<div class="row"><div><b>${esc(x.title)}</b> <span class="tag">${esc(x.group_name||'Open')}</span><div class="m">Host ${nm(x.host_id)} · ${esc(x.starts_at)} · ${n}/${x.max_players} joined</div><div class="m">${x.session_members.map(m=>nm(m.user_id)).join(', ')}</div></div><div><button class="b ${j?'g':''}" onclick="joinS(${x.id},${j})">${j?'Leave':'Join'}</button>${x.host_id===me.id||staff()?`<button class="b g" onclick="closeS(${x.id})">Close</button>`:''}</div></div>`}).join('')||'<p class="m">No open sessions right now.</p>'}</div>
+ ${host()?`<div class="c"><h3>Host a ${pl} session</h3><input id="st" placeholder="Session title"><input id="sg" placeholder="Session group (e.g. Group A)"><input id="sw" placeholder="When (e.g. Tonight 8pm)"><input id="sm" type="number" placeholder="Max players" value="20"><button class="b" onclick="newS('${pl}')">Create session</button></div>`:'<p class="m">Hosts and staff can create sessions.</p>'}`}
+async function newS(pl){if(await run(db.from('sessions').insert({platform:pl,title:v('st'),group_name:v('sg'),starts_at:v('sw'),max_players:+v('sm')||20,host_id:me.id}),'Session created'))show()}
+async function joinS(id,j){if(await run(j?db.from('session_members').delete().eq('session_id',id).eq('user_id',me.id):db.from('session_members').insert({session_id:id,user_id:me.id})))show()}
+async function closeS(id){if(await run(db.from('sessions').update({status:'closed'}).eq('id',id)))show()}
+async function training(){const {data:a}=await db.from('announcements').select('*').in('kind',['training','info']).order('created_at',{ascending:false}).limit(20);
+ return `${train()?`<div class="c"><h3>Post for trainees</h3><select id="tk"><option value="training">Training announcement</option><option value="info">Training information</option></select><textarea id="tb" rows="3" placeholder="Write it here"></textarea><button class="b" onclick="post(v('tk'),'tb')">Post</button></div>`:''}
+ <div class="c"><h2>Training</h2>${(a||[]).map(x=>`<div class="row"><div><span class="tag">${x.kind==='info'?'Information':'Announcement'}</span> ${esc(x.body)}<div class="m">${nm(x.author_id)} · ${new Date(x.created_at).toLocaleDateString()}</div></div>${train()?`<button class="b g" onclick="del('announcements',${x.id})">Delete</button>`:''}</div>`).join('')||'<p class="m">No training posts yet.</p>'}</div>`}
+async function voice(){const [r,m]=await Promise.all([db.from('rooms').select('*').order('id'),db.from('room_members').select('*')]);const mine=(m.data||[]).find(x=>x.user_id===me.id);(r.data||[]).forEach(x=>LK[x.id]=x.link);
+ const box=(k,t)=>`<div class="c"><h2>${t}</h2>${(r.data||[]).filter(x=>x.kind===k).map(x=>{const who=(m.data||[]).filter(y=>y.room_id===x.id),inn=mine&&mine.room_id===x.id;return `<div class="row"><div><b>${esc(x.name)}</b> <span class="tag">${who.length} in room</span><div class="m">${who.map(y=>nm(y.user_id)).join(', ')||'Empty'}</div></div><div><button class="b ${inn?'g':''}" onclick="room(${x.id},${inn})">${inn?'Leave':'Join'}</button>${train()?`<button class="b g" onclick="setLink(${x.id})">Link</button>`:''}</div></div>`}).join('')}</div>`;
+ return box('training','Training rooms')+box('past','Past training')+'<p class="m">Joining shows you in the room. Trainers add a voice link (like a Discord channel invite) with the Link button, and Join opens it.</p>'}
+async function room(id,inn){const link=LK[id];await db.from('room_members').delete().eq('user_id',me.id);if(!inn&&!await run(db.from('room_members').insert({room_id:id,user_id:me.id})))return;if(!inn&&link)window.open(link,'_blank');show()}
+async function setLink(id){const l=prompt('Paste the voice channel link');if(l!==null&&await run(db.from('rooms').update({link:l}).eq('id',id),'Link saved'))show()}
+async function staffTab(){return `<div class="c"><h2>Staff tools</h2><h3>Adjust balance</h3><input id="sa" placeholder="Username" autocapitalize="none"><input id="sn" type="number" placeholder="Amount (use - to remove)"><button class="b" onclick="adj()">Apply</button></div>
+ ${me.role==='owner'?`<div class="c"><h3>Set role</h3><input id="ru" placeholder="Username" autocapitalize="none"><select id="rr"><option>member</option><option>host</option><option>trainer</option><option>staff</option><option>owner</option></select><button class="b" onclick="setRole()">Save role</button></div>`:''}
+ <div class="c"><h3>Members (${Object.keys(P).length})</h3>${Object.values(P).map(p=>`<div class="row"><span>${esc(p.username)} <span class="tag">${p.role}</span></span><span>${money(p.balance)}</span></div>`).join('')}</div>`}
+async function adj(){if(await run(db.rpc('staff_adjust',{to_name:v('sa'),amt:+v('sn')}),'Balance updated'))show()}
+async function setRole(){if(await run(db.rpc('set_role',{to_name:v('ru'),r:v('rr')}),'Role saved'))show()}
+start();
+</script></body></html>
