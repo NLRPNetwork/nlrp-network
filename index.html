@@ -1,140 +1,544 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NLRP Network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b0c10;--p:#14161d;--l:#272b36;--m:#8f98aa;--r:#d83b4a;--t:#f2f3f6;--g:#3fb67a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:5;background:#0e1016;border-bottom:1px solid var(--l);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.logo{font-weight:800;letter-spacing:1px}.logo b{color:var(--r)}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}nav button{flex:none;background:none;border:0;color:var(--m);padding:10px 12px;border-bottom:3px solid transparent;font:inherit}nav button.on{color:var(--t);border-color:var(--r)}
-main{padding:14px;max-width:850px;margin:auto}.c{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:14px;margin:0 0 12px}
-h2{margin:0 0 10px;font-size:20px}h3{margin:0 0 6px;font-size:16px}.m{color:var(--m);font-size:13px}.big{font-size:30px;font-weight:800;color:var(--g)}
-input,select,textarea{width:100%;background:#090a0f;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:11px;margin:4px 0 8px;font:inherit}
-button.b{background:var(--r);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;margin:2px 4px 2px 0}button.g{background:#232836}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--l)}.tag{font-size:12px;background:#232836;border-radius:20px;padding:2px 9px;color:var(--m)}
-#msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#222;border:1px solid var(--r);border-radius:8px;padding:10px;display:none;z-index:9}
-.auth{max-width:380px;margin:12vh auto;padding:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.stat{background:#090a0f;border:1px solid var(--l);border-radius:8px;padding:12px}.stat strong{display:block;font-size:22px}.smallbtn{padding:6px 9px!important;font-size:12px!important}
-a{color:var(--r)}.answer{white-space:pre-wrap;overflow-wrap:anywhere}
+:root{--bg:#090d16;--panel:#111827;--panel2:#172235;--line:#26354c;--text:#eef4ff;--muted:#91a1b8;--blue:#2878ff;--red:#e34452;--green:#28c88a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
+button.secondary{background:#26364d}
+button.danger{background:#a83242}
+input,select,textarea{width:100%;background:#0b1321;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:5px 0 12px}
+textarea{min-height:85px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.green{color:var(--green)}
+.wrap{max-width:1450px;margin:auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
+.auth{max-width:430px;margin:8vh auto}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--red));display:grid;place-items:center;font-weight:900}
+.brand h1{font-size:20px;margin:0}
+.brand p{font-size:12px;color:var(--muted);margin:4px 0}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.sidebar{position:sticky;top:12px;height:calc(100vh - 24px);overflow:auto}
+.nav button{display:block;width:100%;text-align:left;background:transparent;color:#bdcce0;margin:3px 0}
+.nav button.active,.nav button:hover{background:#1c2d46}
+.navgroup{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#72839c;margin:18px 8px 7px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.top h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:800;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 9px;font-size:11px;color:#b9c9df}
+.notice{background:#172942;border:1px solid #2b4569;padding:12px;border-radius:9px;margin:10px 0}
+.error{color:#ff8994}
+.success{color:#6ce2b1}
+.command-wrap{position:relative;margin-bottom:15px}
+.command-results{position:absolute;z-index:10;top:100%;left:0;right:0;background:#111d30;border:1px solid var(--line);border-radius:10px;max-height:250px;overflow:auto}
+.command-option{padding:11px;border-bottom:1px solid var(--line);cursor:pointer}
+.command-option:hover{background:#20324c}
+.command-option b{color:#80b2ff;margin-right:10px}
+.footer{text-align:center;color:#71839b;font-size:11px;padding:20px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.navgroup{grid-column:1/-1}.wrap{padding:10px}}
 </style>
 </head>
-<body><div id="app"></div><div id="msg"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<body>
+
+<div id="authScreen" class="wrap auth">
+  <div class="brand">
+    <div class="logo">N</div>
+    <div><h1>NLRP NETWORK</h1><p>No Limit Roleplay community portal</p></div>
+  </div>
+  <div class="card">
+    <h2 id="authTitle">Sign in</h2>
+    <label>Username</label>
+    <input id="authUsername" placeholder="Your username" autocomplete="username">
+    <label>Password</label>
+    <input id="authPassword" type="password" placeholder="Password">
+    <button id="authButton" onclick="authenticate()" style="width:100%">Sign in</button>
+    <p id="authMessage" class="muted small"></p>
+    <p class="muted small" id="authSwitch">New here? <a href="#" onclick="toggleAuth();return false">Create an account</a></p>
+  </div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <div class="layout">
+    <aside class="sidebar card">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div><h1>NLRP NETWORK</h1><p>Community portal</p></div>
+      </div>
+      <div class="nav" id="navigation"></div>
+      <div class="card">
+        <div class="small muted">SIGNED IN AS</div>
+        <strong id="sideUsername">Member</strong>
+        <div id="sideRole" class="tag">Member</div>
+        <button class="secondary" onclick="logout()" style="width:100%;margin-top:12px">Sign out</button>
+      </div>
+    </aside>
+    <main>
+      <div class="top">
+        <div><h2 id="pageTitle">Overview</h2><div class="muted small" id="welcomeText"></div></div>
+        <div class="tag" id="currentDate"></div>
+      </div>
+      <div class="command-wrap">
+        <input id="commandInput" placeholder="Type / for commands..." autocomplete="off">
+        <div id="commandResults" class="command-results hidden"></div>
+      </div>
+      <div id="messageArea"></div>
+      <div id="pageContent"></div>
+    </main>
+  </div>
+  <div class="footer">NLRP NETWORK • NO LIMIT ROLEPLAY</div>
+</div>
+
 <script>
 const SUPABASE_URL="https://hntyjabqupdmlxsrmpnk.supabase.co";
 const SUPABASE_KEY="sb_publishable_GMC3NoeIoZha3hkNbRYWhA_VQhzbs7f";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=i=>document.getElementById(i),v=i=>$(i)?.value?.trim()||'';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+Number(n||0).toLocaleString();
-let me=null,tab='home',P={},sel=null,LK={},deptCache=[];
-const isOwner=()=>me?.role==='owner';
-const staff=()=>['staff','owner'].includes(me?.role)||Number(me?.custom_role_level||0)>=40;
-const train=()=>['trainer','staff','owner'].includes(me?.role)||Number(me?.custom_role_level||0)>=20;
-const host=()=>['host','staff','owner'].includes(me?.role)||Number(me?.custom_role_level||0)>=10;
-const reviewer=()=>isOwner()||Number(me?.custom_role_level||0)>=80;
-const DEPARTMENTS=[['PS5','PS5 Staff'],['PS4','PS4 Staff'],['ECO','Economy Staff'],['TRAINING','Training Staff']];
-const LEO_DEPARTMENTS=[['SAHP','San Andreas Highway Patrol'],['BSCO',"Blaine County Sheriff's Office"]];
-const TABS=[['home','Home'],['bank','Bank'],['shop','Shop'],['ps5','PS5'],['ps4','PS4'],['train','Training'],['voice','Voice'],['reports','Reports'],['applications','Applications'],['members','Members'],['departments','Departments'],['leo','LEO'],['economy','Economy'],['staff','Staff'],['owner','Owner']];
-function say(t){const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',4000)}
-async function run(p,ok){const r=await p;if(r.error){say(r.error.message);return false}if(ok)say(ok);return true}
-async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return authView();const {data,error}=await db.from('profiles').select('*').eq('id',session.user.id).single();if(error||!data)return authView();me=data;await loadProfiles();shell()}
-async function loadProfiles(){const {data}=await db.from('profiles').select('id,username,role,balance,custom_role,custom_role_level');P={};(data||[]).forEach(p=>P[p.id]=p);me=P[me.id]||me}
-function authView(signup=false){$('app').innerHTML=`<div class="auth"><h2 class="logo">NLRP <b>Network</b></h2><p class="m">${signup?'Create your account':'Log in to the community'}</p><input id="u" placeholder="Username" autocapitalize="none"><input id="p" type="password" placeholder="Password (6+ characters)"><button class="b" onclick="${signup?'signup()':'login()'}">${signup?'Sign up':'Log in'}</button><button class="b g" onclick="authView(${!signup})">${signup?'Back to log in':'Create account'}</button></div>`}
-const mail=u=>u.toLowerCase().replace(/[^a-z0-9_]/g,'')+'@nlrpnetwork.com';
-async function signup(){const u=v('u'),p=v('p');if(u.length<3)return say('Username needs 3+ letters');if(p.length<6)return say('Password needs at least 6 characters');const {error}=await db.auth.signUp({email:mail(u),password:p,options:{data:{username:u}}});if(error)return say(error.message);say('Account created. Log in after confirming your account if required.');authView()}
-async function login(){const {error}=await db.auth.signInWithPassword({email:mail(v('u')),password:v('p')});if(error)return say(error.message);start()}
-async function logout(){await db.auth.signOut();me=null;authView()}
-function allowed(t){if(['staff','departments','reports','members','leo','economy'].includes(t))return staff();if(t==='applications')return true;if(t==='owner')return isOwner();return true}
-function shell(){$('app').innerHTML=`<header><div class="top"><span class="logo">NLRP <b>Network</b></span><span class="m">${esc(me.username)} <span class="tag">${esc(me.custom_role||me.role)}</span> <a href="#" onclick="logout();return false">Log out</a></span></div><nav>${TABS.filter(t=>allowed(t[0])).map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav></header><main id="main"></main>`;show()}
-function go(t){if(!allowed(t))return say('You do not have permission');tab=t;shell()}
-function nm(id){return P[id]?esc(P[id].username):'Unknown member'}
-async function show(){await loadProfiles();const f={home,bank,shop,ps5:()=>sess('PS5'),ps4:()=>sess('PS4'),train:training,voice,staff:staffTab,departments:departmentTab,reports:reportsTab,applications:applicationsTab,members:membersTab,leo:leoTab,economy:economyTab,owner:ownerTab}[tab];if(f)$('main').innerHTML=await f()}
-async function logAction(action,details=''){await db.from('activity_logs').insert({actor_id:me.id,action,details})}
-async function post(kind,id){const body=v(id);if(!body)return say('Write something first');if(await run(db.from('announcements').insert({kind,body,author_id:me.id}),'Posted')){await logAction('Posted announcement',body);show()}}
-async function del(t,id){if(!confirm('Delete this item?'))return;if(await run(db.from(t).delete().eq('id',id),'Deleted'))show()}
-async function home(){const {data:a}=await db.from('announcements').select('*').eq('kind','general').order('created_at',{ascending:false}).limit(10);const {data:recent}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(6);return `<div class="c"><h2>Welcome, ${esc(me.username)}</h2><div class="m">Your balance</div><div class="big">${money(me.balance)}</div></div>${staff()?`<div class="c"><h3>Post an announcement</h3><textarea id="an" rows="3" placeholder="Write your announcement"></textarea><button class="b" onclick="post('general','an')">Post</button></div>`:''}<div class="c"><h3>Announcements</h3>${(a||[]).map(x=>`<div class="row"><div>${esc(x.body)}<div class="m">${nm(x.author_id)} · ${new Date(x.created_at).toLocaleDateString()}</div></div>${staff()?`<button class="b g smallbtn" onclick="del('announcements',${x.id})">Delete</button>`:''}</div>`).join('')||'<p class="m">No announcements yet.</p>'}</div>${staff()?`<div class="c"><h3>Recent network activity</h3>${(recent||[]).map(x=>`<div class="row"><div>${esc(x.action)}<div class="m">${esc(x.details)} · ${new Date(x.created_at).toLocaleString()}</div></div></div>`).join('')||'<p class="m">No activity recorded yet.</p>'}</div>`:''}`}
-async function bank(){const {data:t}=await db.from('transactions').select('*').order('created_at',{ascending:false}).limit(25);return `<div class="c"><h2>Bank</h2><div class="big">${money(me.balance)}</div></div><div class="c"><h3>Send money</h3><input id="to" placeholder="Username" autocapitalize="none"><input id="amt" type="number" placeholder="Amount"><input id="note" placeholder="Note (optional)"><button class="b" onclick="sendMoney()">Send</button></div><div class="c"><h3>History</h3>${(t||[]).filter(x=>x.from_id===me.id||x.to_id===me.id).map(x=>`<div class="row"><div>${x.from_id===me.id?'Sent to '+nm(x.to_id):'Received from '+nm(x.from_id)}<div class="m">${esc(x.note)}</div></div><b style="color:${x.from_id===me.id?'var(--r)':'var(--g)'}">${x.from_id===me.id?'-':'+'}${money(x.amount)}</b></div>`).join('')||'<p class="m">No transactions yet.</p>'}</div>`}
-async function sendMoney(){const amount=Number(v('amt'));if(!v('to')||!Number.isFinite(amount)||amount<=0)return say('Enter a valid username and amount');if(await run(db.rpc('send_money',{to_name:v('to'),amt:amount,note:v('note')}),'Money sent'))show()}
-async function shop(){const [i,inv,o]=await Promise.all([db.from('items').select('*').order('name'),db.from('inventory').select('*,items(name)').eq('user_id',me.id).gt('qty',0),db.from('offers').select('*,items(name)').eq('status','pending')]);const mine=(o.data||[]).filter(x=>x.to_id===me.id);return `<div class="c"><h2>Shop</h2>${(i.data||[]).map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="m">${esc(x.description)}</div></div><button class="b" onclick="buy(${x.id})">${money(x.price)}</button></div>`).join('')||'<p class="m">No items yet.</p>'}</div>${mine.length?`<div class="c"><h3>Offers for you</h3>${mine.map(x=>`<div class="row"><div>${nm(x.from_id)} offers ${esc(x.items.name)} for ${money(x.price)}</div><div><button class="b" onclick="resp(${x.id},true)">Accept</button><button class="b g" onclick="resp(${x.id},false)">Decline</button></div></div>`).join('')}</div>`:''}<div class="c"><h3>Your items</h3>${(inv.data||[]).map(x=>`<div class="row"><span>${esc(x.items.name)} x${x.qty}</span><button class="b g" onclick="pick(${x.item_id},'${esc(x.items.name)}')">Sell</button></div>`).join('')||'<p class="m">You own nothing yet.</p>'}<p class="m">Selling: <b id="oi">pick an item above</b></p><input id="ot" placeholder="Send offer to (username)" autocapitalize="none"><input id="op" type="number" placeholder="Price"><button class="b" onclick="offer()">Send offer</button></div>${staff()?`<div class="c"><h3>Add community shop item</h3><p class="m">Use this for ordinary roleplay and community items only.</p><input id="in" placeholder="Item name"><input id="ip" type="number" min="0" placeholder="Price"><input id="id" placeholder="Description"><button class="b g" onclick="addItem()">Add Item</button></div>`:''}`}
-function pick(i,n){sel=i;$('oi').textContent=n}
-async function buy(id){if(await run(db.rpc('buy_item',{iid:id}),'Purchased'))show()}
-async function offer(){if(!sel)return say('Pick an item first');if(await run(db.rpc('make_offer',{to_name:v('ot'),iid:sel,p:+v('op')}),'Offer sent'))show()}
-async function resp(id,ok){if(await run(db.rpc('respond_offer',{oid:id,ok}),ok?'Item bought':'Declined'))show()}
-async function addItem(){if(!v('in')||!Number.isFinite(+v('ip'))||+v('ip')<0)return say('Enter an item name and valid price');if(await run(db.from('items').insert({name:v('in'),price:+v('ip'),description:v('id')}),'Item added'))show()}
-async function sess(pl){const {data:s}=await db.from('sessions').select('*,session_members(user_id)').eq('platform',pl).neq('status','closed').order('created_at',{ascending:false});return `<div class="c"><h2>${pl} sessions</h2>${(s||[]).map(x=>{const j=x.session_members.some(m=>m.user_id===me.id),n=x.session_members.length;return `<div class="row"><div><b>${esc(x.title)}</b> <span class="tag">${esc(x.group_name||'Open')}</span><div class="m">Host ${nm(x.host_id)} · ${esc(x.starts_at)} · ${n}/${x.max_players} joined</div><div class="m">${x.session_members.map(m=>nm(m.user_id)).join(', ')}</div></div><div><button class="b ${j?'g':''}" onclick="joinS(${x.id},${j})">${j?'Leave':'Join'}</button>${x.host_id===me.id||staff()?`<button class="b g" onclick="closeS(${x.id})">Close</button>`:''}</div></div>`}).join('')||'<p class="m">No open sessions right now.</p>'}</div>${host()?`<div class="c"><h3>Host a ${pl} session</h3><input id="st" placeholder="Session title"><input id="sg" placeholder="Session group"><input id="sw" placeholder="When"><input id="sm" type="number" placeholder="Max players" value="20"><button class="b" onclick="newS('${pl}')">Create session</button></div>`:''}`}
-async function newS(pl){if(!v('st'))return say('Enter a session title');if(await run(db.from('sessions').insert({platform:pl,title:v('st'),group_name:v('sg'),starts_at:v('sw'),max_players:+v('sm')||20,host_id:me.id}),'Session created'))show()}
-async function joinS(id,j){const q=j?db.from('session_members').delete().eq('session_id',id).eq('user_id',me.id):db.from('session_members').insert({session_id:id,user_id:me.id});if(await run(q,j?'Left session':'Joined session'))show()}
-async function closeS(id){if(await run(db.from('sessions').update({status:'closed'}).eq('id',id),'Session closed'))show()}
-async function training(){const {data:a}=await db.from('announcements').select('*').in('kind',['training','info']).order('created_at',{ascending:false}).limit(20);return `${train()?`<div class="c"><h3>Post for trainees</h3><select id="tk"><option value="training">Training announcement</option><option value="info">Training information</option></select><textarea id="tb" rows="3" placeholder="Write it here"></textarea><button class="b" onclick="post(v('tk'),'tb')">Post</button></div>`:''}<div class="c"><h2>Training</h2>${(a||[]).map(x=>`<div class="row"><div><span class="tag">${x.kind==='info'?'Information':'Announcement'}</span> ${esc(x.body)}<div class="m">${nm(x.author_id)} · ${new Date(x.created_at).toLocaleDateString()}</div></div>${train()?`<button class="b g" onclick="del('announcements',${x.id})">Delete</button>`:''}</div>`).join('')||'<p class="m">No training posts yet.</p>'}</div>`}
-async function voice(){const [r,m]=await Promise.all([db.from('rooms').select('*').order('id'),db.from('room_members').select('*')]);const mine=(m.data||[]).find(x=>x.user_id===me.id);(r.data||[]).forEach(x=>LK[x.id]=x.link);const box=(k,t)=>`<div class="c"><h2>${t}</h2>${(r.data||[]).filter(x=>x.kind===k).map(x=>{const who=(m.data||[]).filter(y=>y.room_id===x.id),inn=mine&&mine.room_id===x.id;return `<div class="row"><div><b>${esc(x.name)}</b> <span class="tag">${who.length} in room</span><div class="m">${who.map(y=>nm(y.user_id)).join(', ')||'Empty'}</div></div><div><button class="b ${inn?'g':''}" onclick="room(${x.id},${inn})">${inn?'Leave':'Join'}</button>${train()?`<button class="b g" onclick="setLink(${x.id})">Link</button>`:''}</div></div>`}).join('')}</div>`;return box('training','Training rooms')+box('past','Past training rooms')}
-async function room(id,inn){const link=LK[id];await db.from('room_members').delete().eq('user_id',me.id);if(!inn&&!await run(db.from('room_members').insert({room_id:id,user_id:me.id})))return;if(!inn&&link)window.open(link,'_blank');show()}
-async function setLink(id){const l=prompt('Paste the voice channel link');if(l!==null&&await run(db.from('rooms').update({link:l}).eq('id',id),'Link saved'))show()}
-async function departmentTab(){const {data,error}=await db.from('department_staff').select('*').order('department');if(error)return `<div class="c"><h2>Staff Departments</h2><p class="m">${esc(error.message)}</p></div>`;deptCache=data||[];let html='<div class="c"><h2>NLRP Staff Departments</h2><p class="m">LEO departments are grouped separately in the LEO section.</p></div>';for(const [key,title] of DEPARTMENTS){const ms=deptCache.filter(x=>x.department===key);html+=`<div class="c"><h2>${title}</h2><p class="m">${ms.length} assigned</p>${ms.map(x=>`<div class="row"><div><b>${nm(x.user_id)}</b><div class="m">${esc(x.staff_rank)}</div></div>${isOwner()?`<button class="b g smallbtn" onclick="removeDept('${x.user_id}','${key}')">Remove</button>`:''}</div>`).join('')||'<p class="m">No staff assigned.</p>'}</div>`}if(isOwner())html+=departmentAssignForm();return html}
-function departmentAssignForm(){return `<div class="c"><h2>Assign Department Staff</h2><input id="dsuser" placeholder="Member username"><select id="dsdept">${[...DEPARTMENTS,...LEO_DEPARTMENTS.map(x=>[x[0],'LEO / '+x[1]])].map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('')}</select><input id="dsrank" placeholder="Rank"><button class="b" onclick="assignDept()">Add / Update Staff</button></div>`}
-async function leoTab(){const {data,error}=await db.from('department_staff').select('*').in('department',['SAHP','BSCO']).order('staff_rank');if(error)return `<div class="c"><h2>LEO</h2><p class="m">${esc(error.message)}</p></div>`;const rows=data||[];const [sa,bcs]=await Promise.all(['SAHP','BSCO'].map(k=>db.from('announcements').select('*').eq('kind',k).order('created_at',{ascending:false}).limit(10)));let out=`<div class="c"><h2>Law Enforcement Operations</h2><p class="m">SAHP and BCSO operate under the LEO division.</p></div>`;for(const [idx,[key,title]] of LEO_DEPARTMENTS.entries()){const members=rows.filter(x=>x.department===key),ann=(idx===0?sa.data:bcs.data)||[];out+=`<div class="c"><h2>${title}</h2><div class="m">${members.length} assigned personnel</div>${members.map(x=>`<div class="row"><div><b>${nm(x.user_id)}</b><div class="m">${esc(x.staff_rank)}</div></div>${isOwner()?`<button class="b g smallbtn" onclick="removeDept('${x.user_id}','${key}')">Remove</button>`:''}</div>`).join('')||'<p class="m">No personnel assigned.</p>'}${staff()?`<h3>Department announcement</h3><textarea id="msg_${key}" placeholder="Write announcement"></textarea><button class="b" onclick="post('${key}','msg_${key}')">Post</button>`:''}<h3>Announcements</h3>${ann.map(x=>`<div class="row"><div>${esc(x.body)}<div class="m">${nm(x.author_id)}</div></div></div>`).join('')||'<p class="m">No announcements.</p>'}</div>`}if(isOwner())out+=departmentAssignForm();return out}
-async function assignDept(){const username=v('dsuser'),department=v('dsdept'),rank=v('dsrank')||'Staff';if(!username)return say('Enter a username');const {data:user,error}=await db.from('profiles').select('id').ilike('username',username).maybeSingle();if(error||!user)return say('Member not found or profile lookup failed');if(await run(db.from('department_staff').upsert({user_id:user.id,department,staff_rank:rank},{onConflict:'user_id,department'}),'Department staff updated')){await logAction('Department staff updated',username+' · '+department+' · '+rank);show()}}
-async function removeDept(userId,department){if(!confirm('Remove this person from the department?'))return;if(await run(db.from('department_staff').delete().eq('user_id',userId).eq('department',department),'Staff member removed')){await logAction('Department staff removed',department);show()}}
-async function staffTab(){const {data:activity}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(15);return `<div class="c"><h2>Staff Tools</h2><h3>Adjust member balance</h3><input id="sa" placeholder="Username"><input id="sn" type="number" placeholder="Amount (negative to remove)"><button class="b" onclick="adj()">Apply</button></div>${isOwner()?`<div class="c"><h3>Set base network role</h3><input id="ru" placeholder="Username"><select id="rr"><option value="member">Member</option><option value="host">Host</option><option value="trainer">Trainer</option><option value="staff">Staff</option><option value="owner">Owner</option></select><button class="b" onclick="setRole()">Save role</button></div>`:''}<div class="c"><h3>Staff activity</h3>${(activity||[]).map(x=>`<div class="row"><div>${esc(x.action)}<div class="m">${esc(x.details)} · ${new Date(x.created_at).toLocaleString()}</div></div></div>`).join('')||'<p class="m">No activity recorded.</p>'}</div>`}
-async function adj(){if(!v('sa')||!Number.isFinite(+v('sn'))||+v('sn')===0)return say('Enter a username and non-zero amount');if(await run(db.rpc('staff_adjust',{to_name:v('sa'),amt:+v('sn')}),'Balance updated')){await logAction('Balance adjusted',v('sa')+' · '+v('sn'));show()}}
-async function setRole(){if(!v('ru'))return say('Enter a username');if(await run(db.rpc('set_role',{to_name:v('ru'),r:v('rr')}),'Role saved')){await logAction('Network role changed',v('ru')+' · '+v('rr'));show()}}
-async function reportsTab(){const {data,error}=await db.from('reports').select('*').order('created_at',{ascending:false});if(error)return `<div class="c"><h2>Reports</h2><p class="m">${esc(error.message)}</p></div>`;return `<div class="c"><h2>Submit a Report</h2><select id="rtype"><option>Member Report</option><option>Staff Report</option><option>Player Complaint</option><option>Other</option></select><input id="rsubject" placeholder="Report subject"><textarea id="rbody" rows="4" placeholder="Explain what happened"></textarea><button class="b" onclick="submitReport()">Submit Report</button></div><div class="c"><h2>Report Tracking</h2>${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.subject)}</b><div class="m">${esc(x.report_type)} · ${esc(x.status)} · ${new Date(x.created_at).toLocaleDateString()}</div><div>${esc(x.body)}</div><div class="m">Submitted by ${nm(x.reporter_id)}</div></div>${staff()?`<select onchange="reportStatus(${x.id},this.value)"><option ${x.status==='Open'?'selected':''}>Open</option><option ${x.status==='Under Review'?'selected':''}>Under Review</option><option ${x.status==='Resolved'?'selected':''}>Resolved</option><option ${x.status==='Rejected'?'selected':''}>Rejected</option></select>`:''}</div>`).join('')||'<p class="m">No reports submitted.</p>'}</div>`}
-async function submitReport(){if(!v('rsubject')||!v('rbody'))return say('Complete the report first');if(await run(db.from('reports').insert({reporter_id:me.id,report_type:v('rtype'),subject:v('rsubject'),body:v('rbody'),status:'Open'}),'Report submitted'))show()}
-async function reportStatus(id,status){if(!staff())return say('No permission');if(await run(db.from('reports').update({status}).eq('id',id),'Report updated')){await logAction('Report status changed','Report #'+id+' · '+status);show()}}
-async function applicationsTab(){const [{data:questions,error:qerr},{data:apps,error:aerr}]=await Promise.all([db.from('application_questions').select('*').order('sort_order'),db.from('applications').select('*').order('created_at',{ascending:false})]);if(qerr||aerr)return `<div class="c"><h2>Applications</h2><p class="m">${esc(qerr?.message||aerr?.message)}</p></div>`;const types=['Staff Application','SAHP Application','BCSO Application','Trainer Application'];const type=v('atype')||types[0],qs=(questions||[]).filter(q=>q.application_type===type);let out=`<div class="c"><h2>Submit an Application</h2><select id="atype" onchange="show()">${types.map(t=>`<option ${type===t?'selected':''}>${t}</option>`).join('')}</select>${qs.map((q,i)=>`<label>${i+1}. ${esc(q.question)}</label><textarea class="app-answer" data-question="${q.id}" rows="3" placeholder="Your answer"></textarea>`).join('')||'<p class="m">No questions are configured for this application yet.</p>'}${qs.length?`<button class="b" onclick="submitApplication()">Submit Application</button>`:''}</div>`;if(isOwner())out+=`<div class="c"><h2>Application Question Manager</h2><select id="qtype">${types.map(t=>`<option>${t}</option>`).join('')}</select><textarea id="qtext" rows="2" placeholder="Write a question"></textarea><button class="b" onclick="addApplicationQuestion()">Add Question</button>${(questions||[]).map(q=>`<div class="row"><div><b>${esc(q.application_type)}</b><div>${esc(q.question)}</div></div><button class="b g smallbtn" onclick="deleteApplicationQuestion(${q.id})">Delete</button></div>`).join('')}</div>`;out+=`<div class="c"><h2>${reviewer()?'Application Reviews':'My Applications'}</h2>${(apps||[]).filter(x=>reviewer()||x.user_id===me.id).map(x=>{let answers=x.answers||{};if(typeof answers==='string'){try{answers=JSON.parse(answers)}catch{answers={}}}return `<div class="row"><div><b>${esc(x.application_type)}</b><div class="m">${nm(x.user_id)} · ${esc(x.status)}</div>${Object.entries(answers).map(([qid,a])=>`<p class="answer"><b>Question:</b> ${esc((questions||[]).find(q=>String(q.id)===String(qid))?.question||qid)}<br><b>Answer:</b> ${esc(a)}</p>`).join('')}${x.body?`<p>${esc(x.body)}</p>`:''}</div>${reviewer()&&x.status==='Pending'?`<div><button class="b smallbtn" onclick="applicationStatus(${x.id},'Approved')">Accept</button><button class="b g smallbtn" onclick="applicationStatus(${x.id},'Denied')">Deny</button></div>`:`<span class="tag">${esc(x.status)}</span>`}</div>`}).join('')||'<p class="m">No applications yet.</p>'}</div>`;return out}
-async function addApplicationQuestion(){const question=v('qtext'),type=v('qtype');if(!question)return say('Write a question first');const {data}=await db.from('application_questions').select('sort_order').eq('application_type',type).order('sort_order',{ascending:false}).limit(1);if(await run(db.from('application_questions').insert({application_type:type,question,sort_order:(data?.[0]?.sort_order||0)+1}),'Question added'))show()}
-async function deleteApplicationQuestion(id){if(!isOwner())return say('Only owner can edit questions');if(!confirm('Delete this question?'))return;if(await run(db.from('application_questions').delete().eq('id',id),'Question deleted'))show()}
-async function submitApplication(){const type=v('atype'),answers={};document.querySelectorAll('.app-answer').forEach(el=>answers[el.dataset.question]=el.value.trim());if(!Object.keys(answers).length||Object.values(answers).some(a=>!a))return say('Answer every question first');if(await run(db.from('applications').insert({user_id:me.id,application_type:type,answers,status:'Pending'}),'Application submitted')){await logAction('Application submitted',type);show()}}
-async function applicationStatus(id,status){if(!reviewer())return say('AHOS or higher is required to review applications');if(await run(db.from('applications').update({status,reviewed_by:me.id}).eq('id',id),'Application '+status)){await logAction('Application '+status,'Application #'+id);show()}}
-async function membersTab(){const {data:warn}=await db.from('member_warnings').select('*').order('created_at',{ascending:false});return `<div class="c"><h2>Member Directory</h2>${Object.values(P).map(p=>`<div class="row"><div><b>${esc(p.username)}</b><div class="m">${esc(p.custom_role||p.role)}</div></div><span>${money(p.balance)}</span></div>`).join('')}</div><div class="c"><h2>Member Warnings and Strikes</h2><input id="wuser" placeholder="Member username"><select id="wtype"><option>Verbal Warning</option><option>Written Warning</option><option>Strike 1</option><option>Strike 2</option><option>Strike 3</option></select><textarea id="wreason" placeholder="Reason"></textarea><button class="b" onclick="addWarning()">Record Warning</button>${(warn||[]).map(x=>`<div class="row"><div><b>${esc(x.warning_type)}</b><div class="m">${nm(x.user_id)} · ${esc(x.reason)}</div></div></div>`).join('')}</div>`}
-async function addWarning(){if(!staff())return say('No permission');const {data:user}=await db.from('profiles').select('id').ilike('username',v('wuser')).maybeSingle();if(!user)return say('Member not found');if(await run(db.from('member_warnings').insert({user_id:user.id,issued_by:me.id,warning_type:v('wtype'),reason:v('wreason')}),'Warning recorded')){await logAction('Member warning issued',v('wuser')+' · '+v('wtype'));show()}}
-async function economyTab(){const {data:items}=await db.from('items').select('*').order('name');const {data:logs}=await db.from('transactions').select('*').order('created_at',{ascending:false}).limit(30);return `<div class="c"><h2>Economy Management</h2><div class="grid"><div class="stat"><strong>${Object.keys(P).length}</strong><span class="m">Members</span></div><div class="stat"><strong>${(items||[]).length}</strong><span class="m">Shop items</span></div></div></div>${isOwner()?`<div class="c"><h3>Economy Adjustment</h3><input id="ecoUser" placeholder="Username"><input id="ecoAmount" type="number" placeholder="Amount"><input id="ecoReason" placeholder="Reason"><button class="b" onclick="economyAdjust()">Adjust Balance</button></div>`:''}<div class="c"><h3>Shop Inventory</h3>${(items||[]).map(x=>`<div class="row"><div>${esc(x.name)}<div class="m">${esc(x.description)}</div></div>${money(x.price)}</div>`).join('')||'<p class="m">No items.</p>'}</div>${staff()?`<div class="c"><h3>Recent Transactions</h3>${(logs||[]).map(x=>`<div class="row"><div>${nm(x.from_id)} → ${nm(x.to_id)}<div class="m">${esc(x.note)}</div></div>${money(x.amount)}</div>`).join('')}</div>`:''}`}
-async function economyAdjust(){if(!v('ecoUser')||!Number.isFinite(+v('ecoAmount'))||!v('ecoReason'))return say('Complete all fields');if(await run(db.rpc('staff_adjust',{to_name:v('ecoUser'),amt:+v('ecoAmount')}),'Balance adjusted')){await logAction('Economy adjustment',v('ecoUser')+' · '+v('ecoAmount')+' · '+v('ecoReason'));show()}}
-async function createCustomRole(){if(!isOwner())return say('Owner only');const name=v('newRoleName'),level=Number(v('newRoleLevel'));if(!name||!Number.isInteger(level)||level<0||level>100)return say('Enter a role name and level from 0 to 100');if(await run(db.from('custom_roles').insert({role_name:name,role_level:level}),'Custom role created'))show()}
-async function assignCustomRole(){if(!isOwner())return say('Owner only');if(!v('customUser')||!v('customRole'))return say('Enter a username and role');if(await run(db.rpc('assign_nlrp_custom_role',{to_name:v('customUser'),new_role:v('customRole')}),'Custom role assigned')){await logAction('Custom role assigned',v('customUser')+' · '+v('customRole'));show()}}
-async function ownerTab(){if(!isOwner())return '<div class="c">Access denied.</div>';const [reports,apps,logs,roles]=await Promise.all([db.from('reports').select('*'),db.from('applications').select('*'),db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(30),db.from('custom_roles').select('*').order('role_level')]);return `<div class="c"><h2>Network Owner Dashboard</h2><div class="grid"><div class="stat"><strong>${Object.keys(P).length}</strong><span class="m">Members</span></div><div class="stat"><strong>${(reports.data||[]).filter(x=>x.status==='Open').length}</strong><span class="m">Open Reports</span></div><div class="stat"><strong>${(apps.data||[]).filter(x=>x.status==='Pending').length}</strong><span class="m">Pending Applications</span></div><div class="stat"><strong>${deptCache.length}</strong><span class="m">Department Assignments</span></div></div></div><div class="c"><h3>Create Custom Role</h3><input id="newRoleName" placeholder="Role name e.g. Assistant Head of Staff"><input id="newRoleLevel" type="number" min="0" max="100" placeholder="Permission level (AHOS = 80)"><button class="b" onclick="createCustomRole()">Create Role</button></div><div class="c"><h3>Assign Custom Role</h3><input id="customUser" placeholder="Member username"><select id="customRole">${(roles.data||[]).map(r=>`<option value="${esc(r.role_name)}">${esc(r.role_name)} · Level ${r.role_level}</option>`).join('')}</select><button class="b" onclick="assignCustomRole()">Assign Role</button></div><div class="c"><h3>Existing Custom Roles</h3>${(roles.data||[]).map(r=>`<div class="row"><b>${esc(r.role_name)}</b><span class="tag">Level ${r.role_level}</span></div>`).join('')||'<p class="m">No custom roles created.</p>'}</div><div class="c"><h3>Recent Audit Log</h3>${(logs.data||[]).map(x=>`<div class="row"><div>${esc(x.action)}<div class="m">${esc(x.details)} · ${new Date(x.created_at).toLocaleString()}</div></div></div>`).join('')||'<p class="m">No activity.</p>'}</div>`}
-/* NLRP ECONOMY UPGRADE: persistent single-page dashboard */
-const ECON_TABS=[['home','Overview'],['bank','Banking'],['shop','Community Shop'],['dealership','Dealerships'],['inventory','My Assets'],['ps5','PS5 Sessions'],['ps4','PS4 Sessions'],['train','Training'],['voice','Voice Rooms'],['applications','Applications'],['reports','Reports'],['members','Members'],['departments','Departments'],['leo','LEO'],['economy','Economy Admin'],['staff','Staff Tools'],['owner','Owner Console']];
-const roleName=()=>String(me?.custom_role||me?.role||'member').trim().toLowerCase();
-const hasRole=(r)=>roleName()===r.toLowerCase();
-const econOwner=()=>isOwner()||['owner','network owner'].includes(roleName());
-const canDealer=tier=>econOwner()||hasRole(({high:'High-End Dealership Management',medium:'Medium Dealership Management',low:'Low-End Dealership Management'})[tier]);
-function econAllowed(t){if(['staff','departments','reports','members','leo','economy'].includes(t))return staff();if(t==='owner')return econOwner();if(t==='dealership')return econOwner()||canDealer('high')||canDealer('medium')||canDealer('low');return allowed(t)}
-function shell(){
-  $('app').innerHTML=`<div class="app-shell"><aside class="side"><div class="side-brand">NLRP <b>NETWORK</b></div><div class="side-user"><strong>${esc(me.username)}</strong><span>${esc(me.custom_role||me.role||'Member')}</span></div><div class="side-nav">${ECON_TABS.filter(x=>econAllowed(x[0])).map(x=>`<button data-tab="${x[0]}" class="side-link ${x[0]===tab?'active':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</div><button class="side-logout" onclick="logout()">Log out</button></aside><section class="workspace"><header class="mobile-head"><span class="logo">NLRP <b>Network</b></span><span class="m">${esc(me.username)}</span></header><main id="main"><div class="c">Loading dashboard...</div></main></section></div>`;
-  show();
-}
-function go(t){if(!econAllowed(t))return say('Your role does not have access to this section');tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));show()}
-async function show(){
-  if(!me)return;await loadProfiles();
-  const f={home,bank:econBank,shop,dealership:econDealership,inventory:econInventory,ps5:()=>sess('PS5'),ps4:()=>sess('PS4'),train:training,voice,reports:reportsTab,applications:applicationsTab,members:membersTab,departments:departmentTab,leo:leoTab,economy:econAdmin,staff:staffTab,owner:ownerTab}[tab];
-  const main=$('main');if(!main)return;if(!f){main.innerHTML='<div class="c">Section unavailable.</div>';return}
-  main.innerHTML='<div class="c m">Loading...</div>';try{main.innerHTML=await f()}catch(e){main.innerHTML=`<div class="c"><h2>Could not load this section</h2><p class="m">${esc(e.message||e)}</p></div>`}
-}
-async function refreshProfile(){const {data,error}=await db.from('profiles').select('*').eq('id',me.id).single();if(!error&&data)me=data}
-async function econBank(){await refreshProfile();const {data:logs,error}=await db.from('nlrp_econ_ledger').select('*').or(`actor_id.eq.${me.id},from_id.eq.${me.id},to_id.eq.${me.id}`).order('created_at',{ascending:false}).limit(60);if(error)return `<div class="c"><h2>Banking</h2><p class="m">Run the economy SQL migration first. ${esc(error.message)}</p></div>`;
-return `<div class="c"><div class="eyebrow">PERSONAL BANKING</div><h2>Account overview</h2><div class="grid"><div class="stat"><span class="m">Bank balance</span><strong class="money">${money(me.bank_balance)}</strong></div><div class="stat"><span class="m">Cash on hand</span><strong>${money(me.cash_balance)}</strong></div><div class="stat"><span class="m">Total funds</span><strong>${money(Number(me.bank_balance||0)+Number(me.cash_balance||0))}</strong></div></div></div>
-<div class="grid two"><div class="c"><h3>Deposit cash</h3><p class="m">Move cash into your bank account.</p><input id="depositAmount" type="number" min="0.01" step="0.01" placeholder="Amount"><button class="b" onclick="econMove('deposit')">Deposit</button></div><div class="c"><h3>Withdraw cash</h3><p class="m">Move bank funds into cash.</p><input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="Amount"><button class="b" onclick="econMove('withdraw')">Withdraw</button></div></div>
-<div class="c"><h3>Send a payment</h3><div class="grid two"><input id="payUser" placeholder="Recipient username"><input id="payAmount" type="number" min="0.01" step="0.01" placeholder="Amount"></div><input id="payNote" maxlength="120" placeholder="Payment note"><button class="b" onclick="econTransfer()">Send payment</button></div>
-<div class="c"><div class="section-head"><h3>Transaction history</h3><span class="tag">Latest 60</span></div>${(logs||[]).map(x=>{const outgoing=x.from_id===me.id&&x.to_id!==me.id;const incoming=x.to_id===me.id&&x.from_id!==me.id;return `<div class="row"><div><b>${esc(x.action.replaceAll('_',' '))}</b><div class="m">${esc(x.note)} · ${new Date(x.created_at).toLocaleString()}</div></div><strong class="${outgoing?'negative':incoming?'positive':''}">${outgoing?'-':incoming?'+':''}${money(x.amount)}</strong></div>`}).join('')||'<p class="m">No banking activity yet.</p>'}</div>`}
-async function econMove(direction){const id=direction==='deposit'?'depositAmount':'withdrawAmount',amount=Number(v(id));if(!Number.isFinite(amount)||amount<=0)return say('Enter a valid amount');if(await run(db.rpc('nlrp_econ_move_money',{p_direction:direction,p_amount:amount}),direction==='deposit'?'Deposit completed':'Withdrawal completed')){await refreshProfile();show()}}
-async function econTransfer(){const amount=Number(v('payAmount'));if(!v('payUser')||!Number.isFinite(amount)||amount<=0)return say('Enter a recipient and valid amount');if(await run(db.rpc('nlrp_econ_transfer',{p_to_name:v('payUser'),p_amount:amount,p_note:v('payNote')}),'Payment sent')){await refreshProfile();show()}}
-function econListingCard(x){const canBuy=econOwner()||(x.category==='vehicle'&&canDealer(x.tier));const canManage=econOwner()||(x.category==='vehicle'&&canDealer(x.tier));return `<div class="row"><div class="listing"><b>${esc(x.name)}</b><div class="m">${esc(x.description||'No description')} · ${esc(x.tier)} ${esc(x.category)}</div><strong>${money(x.price)}</strong></div><div class="actions">${canBuy?`<button class="b" onclick="econBuy(${x.id})">Purchase</button>`:''}${canManage?`<button class="b g smallbtn" onclick="econToggle(${x.id},${!x.enabled})">${x.enabled?'Disable':'Enable'}</button>`:''}</div></div>`}
-async function econDealership(){const {data,error}=await db.from('nlrp_econ_catalog').select('*').eq('category','vehicle').eq('enabled',true).order('tier').order('name');if(error)return `<div class="c"><h2>Dealerships</h2><p class="m">${esc(error.message)}. Run nlrp-economy-upgrade.sql first.</p></div>`;let html=`<div class="c"><h2>Vehicle Dealerships</h2><p class="m">Only the matching dealership management role or Network Owner can purchase or manage each tier.</p></div>`;for(const [tier,title] of [['high','High-End Dealership'],['medium','Medium Dealership'],['low','Low-End Dealership']]){const rows=(data||[]).filter(x=>x.tier===tier);html+=`<div class="c"><div class="section-head"><h3>${title}</h3><span class="tag">${rows.length} listings</span></div>${rows.map(econListingCard).join('')||'<p class="m">No vehicles listed yet.</p>'}${(econOwner()||canDealer(tier))?econAddForm('vehicle',tier):''}</div>`}return html}
-function econAddForm(category,tier){return `<details class="add-listing"><summary>Add listing</summary><input id="newName_${category}_${tier}" placeholder="Name"><input id="newDesc_${category}_${tier}" placeholder="Description"><input id="newPrice_${category}_${tier}" type="number" min="0" step="0.01" placeholder="Price"><button class="b" onclick="econAdd('${category}','${tier}')">Save listing</button></details>`}
-async function econAdd(category,tier){const suffix=`${category}_${tier}`,name=v('newName_'+suffix),price=Number(v('newPrice_'+suffix));if(!name||!Number.isFinite(price)||price<0)return say('Enter a name and valid price');if(await run(db.rpc('nlrp_econ_add_listing',{p_category:category,p_tier:tier,p_name:name,p_description:v('newDesc_'+suffix),p_price:price}),'Listing added'))show()}
-async function econBuy(id){if(!confirm('Purchase this listing using your bank balance?'))return;if(await run(db.rpc('nlrp_econ_purchase',{p_catalog_id:id}),'Purchase complete')){await refreshProfile();show()}}
-async function econToggle(id,enabled){if(await run(db.rpc('nlrp_econ_set_listing',{p_id:id,p_enabled:enabled}),enabled?'Listing enabled':'Listing disabled'))show()}
-async function econInventory(){const {data,error}=await db.from('nlrp_econ_assets').select('*').eq('owner_id',me.id).order('purchased_at',{ascending:false});if(error)return `<div class="c"><h2>My Assets</h2><p class="m">${esc(error.message)}. Run the economy SQL migration first.</p></div>`;return `<div class="c"><h2>My Assets</h2><p class="m">Your purchased vehicles and community assets linked to your account.</p>${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.item_name)}</b><div class="m">${esc(x.category)} · ${esc(x.tier)} · Purchased ${new Date(x.purchased_at).toLocaleDateString()}</div></div><span class="tag">${money(x.purchase_price)}</span></div>`).join('')||'<p class="m">No assets purchased yet.</p>'}</div>`}
-async function econAdmin(){if(!staff())return '<div class="c">Access denied.</div>';const [{data:catalog,error:cErr},{data:ledger,error:lErr}]=await Promise.all([db.from('nlrp_econ_catalog').select('*').order('created_at',{ascending:false}),db.from('nlrp_econ_ledger').select('*').order('created_at',{ascending:false}).limit(50)]);if(cErr||lErr)return `<div class="c"><h2>Economy Admin</h2><p class="m">${esc(cErr?.message||lErr?.message)}</p></div>`;return `<div class="c"><h2>Economy Management</h2><div class="grid"><div class="stat"><span class="m">Members</span><strong>${Object.keys(P).length}</strong></div><div class="stat"><span class="m">Catalog listings</span><strong>${(catalog||[]).length}</strong></div><div class="stat"><span class="m">Ledger entries</span><strong>${(ledger||[]).length}</strong></div></div></div>${econOwner()?`<div class="c"><h3>Owner balance adjustment</h3><input id="adjUser" placeholder="Member username"><input id="adjAmount" type="number" step="0.01" placeholder="Positive to credit, negative to deduct"><input id="adjReason" placeholder="Reason"><button class="b" onclick="econAdjust()">Apply adjustment</button></div>`:''}<div class="c"><h3>Catalog management</h3>${(catalog||[]).map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="m">${esc(x.category)} / ${esc(x.tier)} · ${money(x.price)} · ${x.enabled?'Enabled':'Disabled'}</div></div><span class="tag">${esc(x.role_required||'Role restricted')}</span></div>`).join('')||'<p class="m">No listings yet.</p>'}</div><div class="c"><h3>Recent economy ledger</h3>${(ledger||[]).map(x=>`<div class="row"><div><b>${esc(x.action)}</b><div class="m">${esc(x.note)} · ${new Date(x.created_at).toLocaleString()}</div></div><strong>${money(x.amount)}</strong></div>`).join('')||'<p class="m">No economy activity yet.</p>'}</div>`}
-async function econAdjust(){const amount=Number(v('adjAmount'));if(!v('adjUser')||!v('adjReason')||!Number.isFinite(amount)||amount===0)return say('Complete all fields with a non-zero amount');if(await run(db.rpc('nlrp_econ_owner_adjust',{p_username:v('adjUser'),p_amount:amount,p_reason:v('adjReason')}),'Balance adjusted'))show()}
-/* Dashboard styling */
-const econStyle=document.createElement('style');econStyle.textContent=`
-.app-shell{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}.side{height:100vh;position:sticky;top:0;background:#0e1016;border-right:1px solid var(--l);padding:22px 14px;display:flex;flex-direction:column;gap:18px}.side-brand{font-weight:900;letter-spacing:1.5px;font-size:19px;padding:0 10px}.side-brand b{color:var(--r)}.side-user{padding:12px;background:#171a23;border:1px solid var(--l);border-radius:10px;display:flex;flex-direction:column;gap:3px}.side-user span{font-size:12px;color:var(--m)}.side-nav{display:flex;flex-direction:column;gap:4px;overflow:auto}.side-link,.side-logout{width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--m);font:inherit;cursor:pointer}.side-link:hover,.side-link.active{background:#222631;color:var(--t)}.side-link.active{box-shadow:inset 3px 0 var(--r)}.side-logout{margin-top:auto;background:#21171b;color:#f3a5ad}.workspace{min-width:0}.workspace main{max-width:1050px;padding:24px}.mobile-head{display:none}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.money{color:var(--g)}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--m);margin-bottom:6px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-head h3{margin:0}.listing{min-width:0}.actions{display:flex;gap:4px;align-items:center}.negative{color:#ed7781}.positive{color:var(--g)}.add-listing{margin-top:12px;border-top:1px solid var(--l);padding-top:10px}.add-listing summary{cursor:pointer;color:#e3a0a7;font-weight:650}.add-listing input{max-width:500px;display:block}.side-link:focus-visible,button:focus-visible{outline:2px solid var(--r);outline-offset:2px}
-@media(max-width:760px){.app-shell{display:block}.side{height:auto;position:relative;padding:12px;border-right:0;border-bottom:1px solid var(--l);gap:8px}.side-brand{font-size:16px}.side-user{display:none}.side-nav{flex-direction:row;overflow-x:auto;padding:3px 0 7px}.side-link{width:auto;white-space:nowrap;flex:none;padding:9px 11px}.side-link.active{box-shadow:inset 0 -3px var(--r)}.side-logout{position:absolute;right:12px;top:9px;width:auto;padding:7px 10px}.workspace main{padding:12px}.grid.two{grid-template-columns:1fr}.row{align-items:flex-start}.actions{flex-direction:column;align-items:flex-end}}
-`;document.head.appendChild(econStyle);
 
+let me=null;
+let authMode="login";
+let currentTab="home";
+let membersCache=[];
+let commandIndex=-1;
+
+const departments=[
+ ["SAHP","San Andreas Highway Patrol"],
+ ["BSCO","Blaine County Sheriff's Office"],
+ ["SWAT","Special Weapons and Tactics"],
+ ["FIRE","Fire Department"],
+ ["EMS","Emergency Medical Services"],
+ ["GOVERNMENT","Government"]
+];
+
+const navItems=[
+ ["COMMUNITY","home","Overview"],
+ ["COMMUNITY","announcements","Announcements"],
+ ["COMMUNITY","members","Members"],
+ ["COMMUNITY","reports","Reports"],
+ ["COMMUNITY","sessions","Sessions"],
+ ["COMMUNITY","shop","Community Shop"],
+ ["COMMUNITY","inventory","My Inventory"],
+ ["ECONOMY","bank","Banking"],
+ ["ECONOMY","dealership","Dealership"],
+ ["ECONOMY","holdings","Department Holdings"],
+ ["TRAINING","training","Training"],
+ ["DEPARTMENTS","departments","Departments"],
+ ["STAFF","applications","Applications"],
+ ["STAFF","staff","Staff Tools"],
+ ["OWNER","owner","Owner Console"]
+];
+
+const commands=[
+ ["/help","Show available commands"],
+ ["/home","Open overview"],
+ ["/balance","Check your balances"],
+ ["/bank","Open banking"],
+ ["/shop","Open community shop"],
+ ["/inventory","Open inventory"],
+ ["/members","Open member directory"],
+ ["/sessions","Open sessions"],
+ ["/training","Open training"],
+ ["/reports","Open reports"],
+ ["/holdings","Department accounts"],
+ ["/announcements","View announcements"]
+];
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function money(v){return "$"+Number(v||0).toLocaleString("en-US");}
+function dateText(v){return v?new Date(v).toLocaleString():"";}
+function isOwner(){return me?.role==="owner"||Number(me?.custom_role_level||0)>=100;}
+function isStaff(){return ["owner","staff","trainer","host"].includes(me?.role)||Number(me?.custom_role_level||0)>=50;}
+function emailFor(name){return name.toLowerCase().replace(/[^a-z0-9_]/g,"")+"@nlrpnetwork.com";}
+
+function say(message,type="notice"){
+ const area=document.getElementById("messageArea");
+ area.innerHTML=`<div class="${type}">${esc(message)}</div>`;
+}
+function toggleAuth(){
+ authMode=authMode==="login"?"signup":"login";
+ document.getElementById("authTitle").textContent=authMode==="login"?"Sign in":"Create account";
+ document.getElementById("authButton").textContent=authMode==="login"?"Sign in":"Create account";
+ document.getElementById("authSwitch").innerHTML=authMode==="login"
+ ?'New here? <a href="#" onclick="toggleAuth();return false">Create an account</a>'
+ :'Already registered? <a href="#" onclick="toggleAuth();return false">Sign in</a>';
+}
+async function authenticate(){
+ const username=document.getElementById("authUsername").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const output=document.getElementById("authMessage");
+ if(!username||!password){output.textContent="Enter your username and password.";return;}
+ output.textContent="Please wait...";
+ const email=emailFor(username);
+ const result=authMode==="signup"
+ ?await db.auth.signUp({email,password,options:{data:{username}}})
+ :await db.auth.signInWithPassword({email,password});
+ if(result.error){output.textContent=result.error.message;return;}
+ if(authMode==="signup"&&!result.data.session){
+  output.textContent="Account created. Check your email if confirmation is enabled.";
+  return;
+ }
+ await loadApp();
+}
+async function logout(){
+ await db.auth.signOut();
+ me=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
+}
+async function loadProfile(){
+ const user=(await db.auth.getUser()).data.user;
+ if(!user)throw new Error("Session expired.");
+ let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(!data){
+  const username=user.user_metadata?.username||user.email.split("@")[0];
+  const result=await db.from("profiles").insert({id:user.id,username,role:"member"}).select().single();
+  if(result.error)throw result.error;
+  data=result.data;
+ }
+ me=data;
+}
+async function loadApp(){
+ try{
+  await loadProfile();
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("sideUsername").textContent=me.username||"Member";
+  document.getElementById("sideRole").textContent=me.custom_role||me.role||"Member";
+  document.getElementById("welcomeText").textContent="Welcome back, "+(me.username||"member");
+  document.getElementById("currentDate").textContent=new Date().toLocaleDateString();
+  buildNavigation();
+  await go("home");
+ }catch(e){document.getElementById("authMessage").textContent=e.message;}
+}
+function buildNavigation(){
+ let html="",last="";
+ navItems.forEach(([group,key,label])=>{
+  if(group==="OWNER"&&!isOwner())return;
+  if(group==="STAFF"&&!isStaff())return;
+  if(group!==last){html+=`<div class="navgroup">${group}</div>`;last=group;}
+  html+=`<button id="nav-${key}" onclick="go('${key}')">${label}</button>`;
+ });
+ document.getElementById("navigation").innerHTML=html;
+}
+async function go(tab){
+ currentTab=tab;
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById("nav-"+tab)?.classList.add("active");
+ const labels=Object.fromEntries(navItems.map(x=>[x[1],x[2]]));
+ document.getElementById("pageTitle").textContent=labels[tab]||tab;
+ const content=document.getElementById("pageContent");
+ content.innerHTML='<div class="card muted">Loading...</div>';
+ try{
+  let html="";
+  switch(tab){
+   case "home":html=await homePage();break;
+   case "announcements":html=await announcementsPage();break;
+   case "members":html=await membersPage();break;
+   case "reports":html=await reportsPage();break;
+   case "sessions":html=await sessionsPage();break;
+   case "shop":html=await shopPage();break;
+   case "inventory":html=await inventoryPage();break;
+   case "bank":html=await bankPage();break;
+   case "dealership":html=await dealershipPage();break;
+   case "holdings":html=await holdingsPage();break;
+   case "training":html=trainingPage();break;
+   case "departments":html=await departmentsPage();break;
+   case "applications":html=await applicationsPage();break;
+   case "staff":html=await staffPage();break;
+   case "owner":html=await ownerPage();break;
+   default:html='<div class="card">Page not found.</div>';
+  }
+  content.innerHTML=html;
+ }catch(e){content.innerHTML=`<div class="card error">${esc(e.message)}</div>`;}
+}
+async function homePage(){
+ const [ann,logs]=await Promise.all([
+  db.from("announcements").select("*").order("created_at",{ascending:false}).limit(5),
+  db.from("activity_logs").select("*").order("created_at",{ascending:false}).limit(6)
+ ]);
+ return `<div class="grid">
+ <div class="card"><div class="muted">Bank balance</div><div class="stat green">${money(me.bank_balance??me.balance)}</div></div>
+ <div class="card"><div class="muted">Cash balance</div><div class="stat">${money(me.cash_balance)}</div></div>
+ <div class="card"><div class="muted">Account role</div><div class="stat">${esc(me.custom_role||me.role||"Member")}</div></div>
+ </div>
+ <div class="card"><h3>Latest announcements</h3>
+ ${(ann.data||[]).map(a=>`<div class="row"><div><b>${esc(a.title||"Announcement")}</b><div class="muted">${esc(a.content||a.message||"")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">No announcements yet.</p>'}
+ </div>
+ <div class="card"><h3>Recent activity</h3>
+ ${(logs.data||[]).map(x=>`<div class="row"><span>${esc(x.action||x.description||"Activity")}</span><span class="small muted">${dateText(x.created_at)}</span></div>`).join("")||'<p class="muted">No recent activity.</p>'}
+ </div>`;
+}
+async function announcementsPage(){
+ const {data,error}=await db.from("announcements").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ return `<div class="card"><div class="top"><h3>Announcements</h3>${isStaff()?'<button onclick="newAnnouncement()">Post announcement</button>':""}</div>
+ ${(data||[]).map(a=>`<div class="row"><div><b>${esc(a.title||"Announcement")}</b><p>${esc(a.content||a.message||"")}</p><span class="muted small">${dateText(a.created_at)}</span></div></div>`).join("")||'<p class="muted">No announcements posted.</p>'}</div>`;
+}
+async function newAnnouncement(){
+ const title=prompt("Announcement title");if(!title)return;
+ const content=prompt("Announcement message");if(!content)return;
+ const {error}=await db.from("announcements").insert({title,content,created_by:me.id});
+ if(error)return say(error.message,"error");
+ say("Announcement posted.","success");go("announcements");
+}
+async function membersPage(){
+ const {data,error}=await db.from("profiles").select("id,username,role,custom_role").order("username").limit(200);
+ if(error)throw error;
+ membersCache=data||[];
+ return `<div class="card"><h3>Member directory</h3><input id="memberSearch" placeholder="Search members..." oninput="filterMembers()"><div id="memberRows">${memberRows(membersCache)}</div></div>`;
+}
+function memberRows(list){
+ return list.map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.custom_role||m.role||"Member")}</div></div><button class="secondary" onclick="viewMember('${m.id}')">View</button></div>`).join("")||'<p class="muted">No members found.</p>';
+}
+function filterMembers(){
+ const q=document.getElementById("memberSearch").value.toLowerCase();
+ document.getElementById("memberRows").innerHTML=memberRows(membersCache.filter(m=>(m.username||"").toLowerCase().includes(q)));
+}
+async function viewMember(id){
+ const {data,error}=await db.from("profiles").select("username,role,custom_role").eq("id",id).single();
+ if(error)return say(error.message,"error");
+ alert(`Username: ${data.username}\nRole: ${data.custom_role||data.role||"Member"}`);
+}
+async function bankPage(){
+ const {data,error}=await db.from("nlrp_econ_ledger").select("*").order("created_at",{ascending:false}).limit(30);
+ const history=error?`<p class="muted">${esc(error.message)}</p>`:(data||[]).map(t=>`<div class="row"><div><b>${esc(t.description||t.transaction_type||"Transaction")}</b><div class="muted small">${dateText(t.created_at)}</div></div><b>${money(t.amount)}</b></div>`).join("")||'<p class="muted">No transactions found.</p>';
+ return `<div class="grid">
+ <div class="card"><div class="muted">Bank balance</div><div class="stat green">${money(me.bank_balance??me.balance)}</div></div>
+ <div class="card"><div class="muted">Cash balance</div><div class="stat">${money(me.cash_balance)}</div></div>
+ </div>
+ <div class="card"><h3>Deposit or withdraw</h3><label>Amount</label><input id="bankAmount" type="number" min="1" placeholder="Amount"><div class="actions"><button onclick="moveMoney('deposit')">Deposit cash</button><button class="secondary" onclick="moveMoney('withdraw')">Withdraw cash</button></div></div>
+ <div class="card"><h3>Send money</h3><label>Recipient username</label><input id="payUsername" placeholder="Username"><label>Amount</label><input id="payAmount" type="number" min="1" placeholder="Amount"><button onclick="transferMoney()">Send payment</button></div>
+ <div class="card"><h3>Transaction history</h3>${history}</div>`;
+}
+async function moveMoney(action){
+ const amount=Number(document.getElementById("bankAmount").value);
+ if(!Number.isFinite(amount)||amount<=0)return say("Enter a valid amount.","error");
+ const {error}=await db.rpc("nlrp_econ_move_money",{p_action:action,p_amount:amount});
+ if(error)return say(error.message,"error");
+ await loadProfile();say("Transaction completed.","success");go("bank");
+}
+async function transferMoney(){
+ const username=document.getElementById("payUsername").value.trim();
+ const amount=Number(document.getElementById("payAmount").value);
+ if(!username||amount<=0)return say("Enter a username and valid amount.","error");
+ const {error}=await db.rpc("nlrp_econ_transfer",{p_to_username:username,p_amount:amount});
+ if(error)return say(error.message,"error");
+ await loadProfile();say("Payment sent.","success");go("bank");
+}
+async function shopPage(){
+ const {data,error}=await db.from("items").select("*").order("name");
+ if(error)throw error;
+ return `<div class="card"><div class="top"><h3>Community Shop</h3>${isStaff()?'<button onclick="addShopItem()">Add item</button>':""}</div><div class="grid">
+ ${(data||[]).map(i=>`<div class="card"><h3>${esc(i.name)}</h3><p class="muted">${esc(i.description||"")}</p><div class="stat">${money(i.price)}</div><button onclick="buyShopItem('${i.id}')">Purchase</button></div>`).join("")||'<p class="muted">The shop is empty.</p>'}
+ </div></div>`;
+}
+async function buyShopItem(id){
+ if(!confirm("Purchase this item?"))return;
+ const {error}=await db.rpc("buy_item",{p_item_id:id});
+ if(error)return say(error.message,"error");
+ await loadProfile();say("Purchase completed.","success");go("shop");
+}
+async function addShopItem(){
+ const name=prompt("Item name");if(!name)return;
+ const description=prompt("Item description")||"";
+ const price=Number(prompt("Item price"));
+ if(!Number.isFinite(price)||price<0)return say("Enter a valid price.","error");
+ const {error}=await db.from("items").insert({name,description,price});
+ if(error)return say(error.message,"error");
+ say("Item added.","success");go("shop");
+}
+async function inventoryPage(){
+ const {data,error}=await db.from("inventory").select("qty,item_id,items(name,description)").eq("user_id",me.id);
+ if(error)throw error;
+ return `<div class="card"><h3>Your inventory</h3>
+ ${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.items?.name||"Item")}</b><div class="muted small">${esc(x.items?.description||"")}</div></div><span class="tag">Quantity: ${Number(x.qty||1)}</span></div>`).join("")||'<p class="muted">Your inventory is empty.</p>'}</div>`;
+}
+async function sessionsPage(){
+ const {data,error}=await db.from("sessions").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ return `<div class="card"><div class="top"><h3>Roleplay sessions</h3><button onclick="createSession()">Host session</button></div>
+ ${(data||[]).map(s=>`<div class="row"><div><b>${esc(s.title||s.name||"RP Session")}</b><div class="muted small">${esc(s.platform||"Platform not listed")} • ${esc(s.status||"Open")}</div><div class="muted small">${esc(s.description||"")}</div></div><button class="secondary" onclick="joinSession('${s.id}')">Join</button></div>`).join("")||'<p class="muted">No sessions available.</p>'}</div>`;
+}
+async function createSession(){
+ const title=prompt("Session name");if(!title)return;
+ const platform=prompt("Platform (PS5 or PS4)")||"PS5";
+ const description=prompt("Session details")||"";
+ const {error}=await db.from("sessions").insert({title,platform,description,host_id:me.id,status:"Open"});
+ if(error)return say(error.message,"error");
+ say("Session created.","success");go("sessions");
+}
+async function joinSession(id){
+ const {error}=await db.from("session_members").insert({session_id:id,user_id:me.id});
+ if(error)return say(error.message,"error");
+ say("Joined session.","success");go("sessions");
+}
+async function reportsPage(){
+ const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ return `<div class="card"><h3>Submit a report</h3><label>Report subject</label><input id="reportSubject" placeholder="Subject"><label>Details</label><textarea id="reportDetails" placeholder="Explain your report"></textarea><button onclick="submitReport()">Submit report</button></div>
+ <div class="card"><h3>Your reports</h3>
+ ${(data||[]).filter(r=>isStaff()||r.user_id===me.id||r.reporter_id===me.id).map(r=>`<div class="row"><div><b>${esc(r.title||r.subject||"Report")}</b><div class="muted small">${esc(r.status||"Submitted")}</div></div><span class="small muted">${dateText(r.created_at)}</span></div>`).join("")||'<p class="muted">No reports found.</p>'}</div>`;
+}
+async function submitReport(){
+ const title=document.getElementById("reportSubject").value.trim();
+ const content=document.getElementById("reportDetails").value.trim();
+ if(!title||!content)return say("Complete both report fields.","error");
+ const {error}=await db.from("reports").insert({user_id:me.id,title,content,status:"Open"});
+ if(error)return say(error.message,"error");
+ say("Report submitted.","success");go("reports");
+}
+function trainingPage(){
+ return `<div class="card"><h3>NLRP Community Training</h3><p class="muted">Review the community expectations before participating.</p>
+ <div class="notice">Be respectful. Follow staff instructions. Keep roleplay fair. Do not exploit bugs. Use reports to raise concerns. Protect private account information.</div>
+ <label><input type="checkbox" id="trainingRules" style="width:auto"> I have read and agree to follow the community rules.</label>
+ <button onclick="completeTraining()">Complete training</button>
+ <p class="muted small">Training completion is recorded on your profile when the matching database function is available.</p></div>`;
+}
+async function completeTraining(){
+ if(!document.getElementById("trainingRules").checked)return say("Confirm that you read the rules.","error");
+ const {error}=await db.from("profiles").update({training_passed:true}).eq("id",me.id);
+ if(error)return say(error.message,"error");
+ me.training_passed=true;say("Training marked complete.","success");go("training");
+}
+async function departmentsPage(){
+ const {data,error}=await db.from("department_staff").select("*").eq("user_id",me.id);
+ if(error)throw error;
+ return `<div class="card"><h3>Your department memberships</h3>
+ ${(data||[]).map(d=>`<div class="row"><div><b>${esc(departments.find(x=>x[0]===d.department)?.[1]||d.department)}</b><div class="muted small">${esc(d.staff_rank||"Member")}</div></div><span class="tag">${esc(d.department)}</span></div>`).join("")||'<p class="muted">You are not assigned to a department.</p>'}</div>`;
+}
+async function holdingsPage(){
+ const {data,error}=await db.from("nlrp_department_holdings").select("*").order("department");
+ if(error)throw error;
+ let html=`<div class="card"><h3>Department Financial Holdings</h3><p class="muted">Department accounts and balances.</p></div>`;
+ for(const a of data||[]){
+  html+=`<div class="card"><div class="top"><div><h3>${esc(a.account_name)}</h3><span class="tag">${esc(a.department)}</span></div><div class="stat green">${money(a.balance)}</div></div>`;
+  if(isOwner()){
+   html+=`<label>Amount</label><input id="hold-${esc(a.department)}" type="number" min="1" placeholder="Amount"><label>Reason</label><input id="reason-${esc(a.department)}" placeholder="Transaction reason"><div class="actions"><button onclick="adjustHolding('${esc(a.department)}','deposit')">Deposit</button><button class="secondary" onclick="adjustHolding('${esc(a.department)}','withdraw')">Withdraw</button></div>`;
+  }
+  html+="</div>";
+ }
+ return html;
+}
+async function adjustHolding(department,action){
+ const amount=Number(document.getElementById("hold-"+department).value);
+ const reason=document.getElementById("reason-"+department).value.trim();
+ if(!amount||amount<=0||!reason)return say("Enter an amount and reason.","error");
+ const {error}=await db.rpc("nlrp_department_adjust",{p_department:department,p_action:action,p_amount:amount,p_reason:reason});
+ if(error)return say(error.message,"error");
+ say("Department account updated.","success");go("holdings");
+}
+async function dealershipPage(){
+ const {data,error}=await db.from("nlrp_econ_catalog").select("*").order("price");
+ if(error)throw error;
+ return `<div class="card"><h3>Dealership</h3><div class="grid">
+ ${(data||[]).map(v=>`<div class="card"><h3>${esc(v.name||v.title||"Vehicle")}</h3><p class="muted">${esc(v.description||v.category||"")}</p><div class="stat">${money(v.price)}</div><button onclick="purchaseVehicle('${v.id}')">Purchase</button></div>`).join("")||'<p class="muted">No dealership listings available.</p>'}
+ </div></div>`;
+}
+async function purchaseVehicle(id){
+ if(!confirm("Purchase this listing?"))return;
+ const {error}=await db.rpc("nlrp_econ_purchase",{p_listing_id:id});
+ if(error)return say(error.message,"error");
+ say("Purchase completed.","success");go("dealership");
+}
+async function applicationsPage(){
+ const {data,error}=await db.from("applications").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ return `<div class="card"><h3>Submit an application</h3><label>Application department</label><select id="appDepartment"><option>PS5 Staff</option><option>PS4 Staff</option><option>Economy Staff</option><option>Training Staff</option><option>SAHP</option><option>BSCO</option></select><label>Why are you applying?</label><textarea id="appReason"></textarea><button onclick="submitApplication()">Submit application</button></div>
+ <div class="card"><h3>Applications</h3>
+ ${(data||[]).filter(a=>isStaff()||a.user_id===me.id).map(a=>`<div class="row"><div><b>${esc(a.department||a.type||"Application")}</b><div class="muted small">${esc(a.status||"Pending")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">No applications found.</p>'}</div>`;
+}
+async function submitApplication(){
+ const department=document.getElementById("appDepartment").value;
+ const answers=document.getElementById("appReason").value.trim();
+ if(!answers)return say("Write a response before submitting.","error");
+ const {error}=await db.from("applications").insert({user_id:me.id,department,answers,status:"Pending"});
+ if(error)return say(error.message,"error");
+ say("Application submitted.","success");go("applications");
+}
+async function staffPage(){
+ if(!isStaff())return '<div class="card">Staff access required.</div>';
+ const {data,error}=await db.from("activity_logs").select("*").order("created_at",{ascending:false}).limit(40);
+ if(error)throw error;
+ return `<div class="card"><h3>Staff tools</h3><p class="muted">Staff activity and community management.</p>
+ <div class="actions"><button onclick="go('reports')">Review reports</button><button class="secondary" onclick="go('applications')">Review applications</button><button class="secondary" onclick="go('members')">Member directory</button></div></div>
+ <div class="card"><h3>Recent activity</h3>${(data||[]).map(x=>`<div class="row"><span>${esc(x.action||x.description||"Activity")}</span><span class="muted small">${dateText(x.created_at)}</span></div>`).join("")||'<p class="muted">No activity.</p>'}</div>`;
+}
+async function ownerPage(){
+ if(!isOwner())return '<div class="card">Owner access required.</div>';
+ const {data,error}=await db.from("profiles").select("id,username,role,custom_role_level").order("username").limit(200);
+ if(error)throw error;
+ return `<div class="card"><h3>Network Owner Console</h3><div class="stat">Urfavtwin</div><p class="muted">Network Owner</p></div>
+ <div class="card"><h3>Member role management</h3>
+ ${(data||[]).map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.role||"member")}</div></div><button class="secondary" onclick="changeRole('${m.id}','${esc(m.username)}')">Change role</button></div>`).join("")}</div>`;
+}
+async function changeRole(id,username){
+ const role=prompt("Enter role for "+username+" (member, staff, trainer, host, owner)");
+ if(!role)return;
+ const {error}=await db.rpc("set_role",{p_user_id:id,p_role:role});
+ if(error)return say(error.message,"error");
+ say("Role updated.","success");go("owner");
+}
+
+function runCommand(value){
+ const command=(value||"").trim().toLowerCase();
+ const map={
+  "/home":"home","/balance":"bank","/bank":"bank","/shop":"shop",
+  "/inventory":"inventory","/members":"members","/sessions":"sessions",
+  "/training":"training","/reports":"reports","/holdings":"holdings",
+  "/announcements":"announcements"
+ };
+ document.getElementById("commandInput").value="";
+ document.getElementById("commandResults").classList.add("hidden");
+ if(command==="/help"){
+  say("Commands: "+commands.map(c=>c[0]).join(" • "));
+  return;
+ }
+ if(map[command])return go(map[command]);
+ if(command.startsWith("/"))say("Unknown command. Type /help.","error");
+}
+function setupCommands(){
+ const input=document.getElementById("commandInput");
+ const results=document.getElementById("commandResults");
+ input.addEventListener("input",()=>{
+  const q=input.value.toLowerCase();
+  if(!q.startsWith("/")){results.classList.add("hidden");return;}
+  const found=commands.filter(c=>c[0].startsWith(q));
+  results.innerHTML=found.map(c=>`<div class="command-option" data-command="${c[0]}"><b>${c[0]}</b>${c[1]}</div>`).join("")||'<div class="command-option">No matching commands</div>';
+  results.classList.remove("hidden");
+  results.querySelectorAll("[data-command]").forEach(el=>el.addEventListener("click",()=>runCommand(el.dataset.command)));
+ });
+ input.addEventListener("keydown",e=>{
+  if(e.key==="Enter")runCommand(input.value);
+  if(e.key==="Escape")results.classList.add("hidden");
+ });
+ document.addEventListener("click",e=>{
+  if(!e.target.closest(".command-wrap"))results.classList.add("hidden");
+ });
+}
+
+async function start(){
+ setupCommands();
+ const {data}=await db.auth.getSession();
+ if(data.session)await loadApp();
+}
 start();
-</script></body></html>
+</script>
+</body>
+</html>
