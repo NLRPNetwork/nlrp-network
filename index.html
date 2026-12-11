@@ -7,101 +7,105 @@
 <title>NLRP Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090d16;--panel:#111827;--panel2:#172235;--line:#26354c;--text:#eef4ff;--muted:#91a1b8;--blue:#2878ff;--red:#e34452;--green:#28c88a}
+:root{--bg:#080c14;--panel:#101827;--panel2:#17243a;--line:#273750;--text:#edf4ff;--muted:#91a2ba;--blue:#347fff;--red:#e34452;--green:#2acb91}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at top right,#142440 0,transparent 35%),var(--bg);color:var(--text);font:15px Arial,sans-serif}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
-button.secondary{background:#26364d}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
+button:hover{filter:brightness(1.13)}
+button.secondary{background:#263750}
 button.danger{background:#a83242}
-input,select,textarea{width:100%;background:#0b1321;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:5px 0 12px}
-textarea{min-height:85px;resize:vertical}
+input,select,textarea{width:100%;background:#0a1322;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0 13px}
+textarea{min-height:90px;resize:vertical}
 label{display:block;color:var(--muted);font-size:13px}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
 .small{font-size:12px}
 .green{color:var(--green)}
-.wrap{max-width:1450px;margin:auto;padding:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
-.auth{max-width:430px;margin:8vh auto}
+.wrap{max-width:1550px;margin:auto;padding:18px}
+.card{background:linear-gradient(145deg,#121d2e,#0e1725);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:14px;box-shadow:0 8px 25px #0002}
+.auth{max-width:440px;margin:8vh auto}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.logo{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--red));display:grid;place-items:center;font-weight:900}
-.brand h1{font-size:20px;margin:0}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--red));display:grid;place-items:center;font-size:23px;font-weight:900}
+.brand h1{font-size:19px;margin:0;letter-spacing:1px}
 .brand p{font-size:12px;color:var(--muted);margin:4px 0}
-.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:17px}
 .sidebar{position:sticky;top:12px;height:calc(100vh - 24px);overflow:auto}
 .nav button{display:block;width:100%;text-align:left;background:transparent;color:#bdcce0;margin:3px 0}
-.nav button.active,.nav button:hover{background:#1c2d46}
-.navgroup{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#72839c;margin:18px 8px 7px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
-.top h2{margin:0}
+.nav button.active,.nav button:hover{background:#1d3454;color:white}
+.navgroup{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#7186a5;margin:19px 8px 7px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.top h2{margin:0;font-size:25px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.stat{font-size:27px;font-weight:800;margin-top:8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.stat{font-size:28px;font-weight:800;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 9px;font-size:11px;color:#b9c9df}
-.notice{background:#172942;border:1px solid #2b4569;padding:12px;border-radius:9px;margin:10px 0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 10px;font-size:11px;color:#b9c9df}
+.notice{background:#172942;border:1px solid #2b4569;padding:13px;border-radius:10px;margin:10px 0}
 .error{color:#ff8994}
 .success{color:#6ce2b1}
 .command-wrap{position:relative;margin-bottom:15px}
-.command-results{position:absolute;z-index:10;top:100%;left:0;right:0;background:#111d30;border:1px solid var(--line);border-radius:10px;max-height:250px;overflow:auto}
-.command-option{padding:11px;border-bottom:1px solid var(--line);cursor:pointer}
+.command-results{position:absolute;z-index:20;top:100%;left:0;right:0;background:#111d30;border:1px solid var(--line);border-radius:10px;max-height:280px;overflow:auto}
+.command-option{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
 .command-option:hover{background:#20324c}
 .command-option b{color:#80b2ff;margin-right:10px}
-.footer{text-align:center;color:#71839b;font-size:11px;padding:20px}
+.chatbox{height:390px;overflow:auto;background:#091321;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.chatmsg{padding:10px;border-bottom:1px solid #1e2b40;overflow-wrap:anywhere}
+.chatmsg b{color:#8db8ff}
+.chatmsg .time{float:right;color:#71839b;font-size:10px}
+.chatcomposer{display:flex;gap:8px;align-items:center}
+.chatcomposer input{margin:0}
+.chatcomposer button{white-space:nowrap}
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.category-button{background:#17253a;border:1px solid var(--line);padding:17px;text-align:left;border-radius:12px}
+.category-button strong{display:block;font-size:15px;margin-bottom:5px}
+.category-button span{font-size:11px;color:var(--muted)}
+.footer{text-align:center;color:#71839b;font-size:11px;padding:22px}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.navgroup{grid-column:1/-1}.wrap{padding:10px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.navgroup{grid-column:1/-1}.wrap{padding:10px}.chatcomposer{align-items:stretch}.top h2{font-size:21px}}
 </style>
 </head>
 <body>
 
 <div id="authScreen" class="wrap auth">
-  <div class="brand">
-    <div class="logo">N</div>
-    <div><h1>NLRP NETWORK</h1><p>No Limit Roleplay community portal</p></div>
-  </div>
-  <div class="card">
-    <h2 id="authTitle">Sign in</h2>
-    <label>Username</label>
-    <input id="authUsername" placeholder="Your username" autocomplete="username">
-    <label>Password</label>
-    <input id="authPassword" type="password" placeholder="Password">
-    <button id="authButton" onclick="authenticate()" style="width:100%">Sign in</button>
-    <p id="authMessage" class="muted small"></p>
-    <p class="muted small" id="authSwitch">New here? <a href="#" onclick="toggleAuth();return false">Create an account</a></p>
-  </div>
+ <div class="brand"><div class="logo">N</div><div><h1>NLRP NETWORK</h1><p>NO LIMIT ROLEPLAY COMMUNITY</p></div></div>
+ <div class="card">
+  <h2 id="authTitle">Sign in</h2>
+  <label>Username</label><input id="authUsername" placeholder="Your username" autocomplete="username">
+  <label>Password</label><input id="authPassword" type="password" placeholder="Password">
+  <button id="authButton" onclick="authenticate()" style="width:100%">Sign in</button>
+  <p id="authMessage" class="muted small"></p>
+  <p class="muted small" id="authSwitch">New here? <a href="#" onclick="toggleAuth();return false">Create an account</a></p>
+ </div>
 </div>
 
 <div id="app" class="wrap hidden">
-  <div class="layout">
-    <aside class="sidebar card">
-      <div class="brand">
-        <div class="logo">N</div>
-        <div><h1>NLRP NETWORK</h1><p>Community portal</p></div>
-      </div>
-      <div class="nav" id="navigation"></div>
-      <div class="card">
-        <div class="small muted">SIGNED IN AS</div>
-        <strong id="sideUsername">Member</strong>
-        <div id="sideRole" class="tag">Member</div>
-        <button class="secondary" onclick="logout()" style="width:100%;margin-top:12px">Sign out</button>
-      </div>
-    </aside>
-    <main>
-      <div class="top">
-        <div><h2 id="pageTitle">Overview</h2><div class="muted small" id="welcomeText"></div></div>
-        <div class="tag" id="currentDate"></div>
-      </div>
-      <div class="command-wrap">
-        <input id="commandInput" placeholder="Type / for commands..." autocomplete="off">
-        <div id="commandResults" class="command-results hidden"></div>
-      </div>
-      <div id="messageArea"></div>
-      <div id="pageContent"></div>
-    </main>
-  </div>
-  <div class="footer">NLRP NETWORK • NO LIMIT ROLEPLAY</div>
+ <div class="layout">
+  <aside class="sidebar card">
+   <div class="brand"><div class="logo">N</div><div><h1>NLRP NETWORK</h1><p>COMMUNITY PORTAL</p></div></div>
+   <div class="nav" id="navigation"></div>
+   <div class="card">
+    <div class="small muted">SIGNED IN AS</div>
+    <strong id="sideUsername">Member</strong>
+    <div id="sideRole" class="tag">Member</div>
+    <button class="secondary" onclick="logout()" style="width:100%;margin-top:12px">Sign out</button>
+   </div>
+  </aside>
+  <main>
+   <div class="top">
+    <div><h2 id="pageTitle">Overview</h2><div class="muted small" id="welcomeText"></div></div>
+    <div class="tag" id="currentDate"></div>
+   </div>
+   <div class="command-wrap">
+    <input id="commandInput" placeholder="Type /help or !store ..." autocomplete="off">
+    <div id="commandResults" class="command-results hidden"></div>
+   </div>
+   <div id="messageArea"></div>
+   <div id="pageContent"></div>
+  </main>
+ </div>
+ <div class="footer">NLRP NETWORK • NO LIMIT ROLEPLAY</div>
 </div>
 
 <script>
@@ -112,26 +116,35 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let me=null;
 let authMode="login";
 let currentTab="home";
+let currentCategory=null;
+let chatChannel=null;
+let chatTimer=null;
 let membersCache=[];
 let commandIndex=-1;
 
-const departments=[
+const categories=[
+ ["Community","General community discussions"],
+ ["PS5","PlayStation 5 roleplay"],
+ ["PS4","PlayStation 4 roleplay"],
+ ["ECO","Economy discussions"],
+ ["TRAINING","Training and certifications"],
  ["SAHP","San Andreas Highway Patrol"],
  ["BSCO","Blaine County Sheriff's Office"],
  ["SWAT","Special Weapons and Tactics"],
  ["FIRE","Fire Department"],
  ["EMS","Emergency Medical Services"],
- ["GOVERNMENT","Government"]
+ ["Government","Government discussions"],
+ ["Staff","Staff discussions"],
+ ["Ban Appeals","Ban appeal submissions"]
 ];
 
 const navItems=[
  ["COMMUNITY","home","Overview"],
+ ["COMMUNITY","categories","Category Chats"],
  ["COMMUNITY","announcements","Announcements"],
  ["COMMUNITY","members","Members"],
  ["COMMUNITY","reports","Reports"],
  ["COMMUNITY","sessions","Sessions"],
- ["COMMUNITY","shop","Community Shop"],
- ["COMMUNITY","inventory","My Inventory"],
  ["ECONOMY","bank","Banking"],
  ["ECONOMY","dealership","Dealership"],
  ["ECONOMY","holdings","Department Holdings"],
@@ -142,19 +155,28 @@ const navItems=[
  ["OWNER","owner","Owner Console"]
 ];
 
-const commands=[
- ["/help","Show available commands"],
- ["/home","Open overview"],
- ["/balance","Check your balances"],
+const commandList=[
+ ["/help","Show all available commands"],
+ ["/home","Open the dashboard"],
+ ["/categories","Open category chats"],
+ ["/chat","Open category chats"],
+ ["/balance","Check your balance"],
  ["/bank","Open banking"],
- ["/shop","Open community shop"],
- ["/inventory","Open inventory"],
+ ["/store","Open the hidden community store"],
+ ["!store","Open the hidden community store"],
+ ["/inventory","Open your inventory"],
  ["/members","Open member directory"],
- ["/sessions","Open sessions"],
+ ["/sessions","Open roleplay sessions"],
  ["/training","Open training"],
  ["/reports","Open reports"],
  ["/holdings","Department accounts"],
- ["/announcements","View announcements"]
+ ["/announcements","View announcements"],
+ ["/warn","Issue a member warning"],
+ ["/strike","Issue a member strike"],
+ ["/kick","Kick a member"],
+ ["/ban","Ban a member"],
+ ["/unban","Unban a member"],
+ ["/appeals","Review ban appeals"]
 ];
 
 function esc(v){
@@ -162,13 +184,15 @@ function esc(v){
 }
 function money(v){return "$"+Number(v||0).toLocaleString("en-US");}
 function dateText(v){return v?new Date(v).toLocaleString():"";}
-function isOwner(){return me?.role==="owner"||Number(me?.custom_role_level||0)>=100;}
-function isStaff(){return ["owner","staff","trainer","host"].includes(me?.role)||Number(me?.custom_role_level||0)>=50;}
+function roleLevel(){return Number(me?.role_level||0);}
+function isOwner(){return roleLevel()>=1000;}
+function isHigher(){return roleLevel()>=100;}
+function isStaff(){return roleLevel()>=50;}
+function username(){return me?.username||"Member";}
 function emailFor(name){return name.toLowerCase().replace(/[^a-z0-9_]/g,"")+"@nlrpnetwork.com";}
 
 function say(message,type="notice"){
- const area=document.getElementById("messageArea");
- area.innerHTML=`<div class="${type}">${esc(message)}</div>`;
+ document.getElementById("messageArea").innerHTML=`<div class="${type}">${esc(message)}</div>`;
 }
 function toggleAuth(){
  authMode=authMode==="login"?"signup":"login";
@@ -179,14 +203,14 @@ function toggleAuth(){
  :'Already registered? <a href="#" onclick="toggleAuth();return false">Sign in</a>';
 }
 async function authenticate(){
- const username=document.getElementById("authUsername").value.trim();
+ const name=document.getElementById("authUsername").value.trim();
  const password=document.getElementById("authPassword").value;
  const output=document.getElementById("authMessage");
- if(!username||!password){output.textContent="Enter your username and password.";return;}
+ if(!name||!password){output.textContent="Enter your username and password.";return;}
  output.textContent="Please wait...";
- const email=emailFor(username);
+ const email=emailFor(name);
  const result=authMode==="signup"
- ?await db.auth.signUp({email,password,options:{data:{username}}})
+ ?await db.auth.signUp({email,password,options:{data:{username:name}}})
  :await db.auth.signInWithPassword({email,password});
  if(result.error){output.textContent=result.error.message;return;}
  if(authMode==="signup"&&!result.data.session){
@@ -196,39 +220,47 @@ async function authenticate(){
  await loadApp();
 }
 async function logout(){
+ stopChat();
  await db.auth.signOut();
  me=null;
  document.getElementById("app").classList.add("hidden");
  document.getElementById("authScreen").classList.remove("hidden");
 }
 async function loadProfile(){
- const user=(await db.auth.getUser()).data.user;
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError)throw userError;
  if(!user)throw new Error("Session expired.");
- let {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ let {data,error}=await db.from("nlrp_members").select("*").eq("user_id",user.id).maybeSingle();
  if(error)throw error;
- if(!data){
-  const username=user.user_metadata?.username||user.email.split("@")[0];
-  const result=await db.from("profiles").insert({id:user.id,username,role:"member"}).select().single();
-  if(result.error)throw result.error;
-  data=result.data;
- }
- me=data;
+ if(!data)throw new Error("Your member record is still being created. Sign out and sign in again.");
+ me={...data,id:user.id,email:user.email};
+}
+async function checkBan(){
+ const {data,error}=await db.from("nlrp_member_moderation").select("is_banned,ban_reason,ban_expires_at").eq("user_id",me.id).maybeSingle();
+ if(error)throw error;
+ return !!(data?.is_banned&&(!data.ban_expires_at||new Date(data.ban_expires_at)>new Date()));
 }
 async function loadApp(){
  try{
   await loadProfile();
+  const banned=await checkBan();
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-  document.getElementById("sideUsername").textContent=me.username||"Member";
-  document.getElementById("sideRole").textContent=me.custom_role||me.role||"Member";
-  document.getElementById("welcomeText").textContent="Welcome back, "+(me.username||"member");
+  document.getElementById("sideUsername").textContent=username();
+  document.getElementById("sideRole").textContent=me.role||"Member";
+  document.getElementById("welcomeText").textContent="Welcome back, "+username();
   document.getElementById("currentDate").textContent=new Date().toLocaleDateString();
-  buildNavigation();
-  await go("home");
+  buildNavigation(banned);
+  await go(banned?"appeal":"home");
  }catch(e){document.getElementById("authMessage").textContent=e.message;}
 }
-function buildNavigation(){
+function buildNavigation(banned=false){
  let html="",last="";
+ if(banned){
+  html='<div class="navgroup">ACCOUNT RESTRICTED</div><button id="nav-appeal" onclick="go(\'appeal\')">Ban Appeals</button>';
+  document.getElementById("navigation").innerHTML=html;
+  return;
+ }
  navItems.forEach(([group,key,label])=>{
   if(group==="OWNER"&&!isOwner())return;
   if(group==="STAFF"&&!isStaff())return;
@@ -238,22 +270,33 @@ function buildNavigation(){
  document.getElementById("navigation").innerHTML=html;
 }
 async function go(tab){
+ stopChat();
  currentTab=tab;
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
  document.getElementById("nav-"+tab)?.classList.add("active");
  const labels=Object.fromEntries(navItems.map(x=>[x[1],x[2]]));
+ labels.categories="Category Chats";
+ labels.appeal="Ban Appeal";
+ labels.store="Community Store";
  document.getElementById("pageTitle").textContent=labels[tab]||tab;
  const content=document.getElementById("pageContent");
  content.innerHTML='<div class="card muted">Loading...</div>';
  try{
+  if(await checkBan()&&!["appeal"].includes(tab)){
+   buildNavigation(true);
+   return go("appeal");
+  }
   let html="";
   switch(tab){
    case "home":html=await homePage();break;
+   case "categories":html=categoriesPage();break;
+   case "chat":html=await chatPage(currentCategory);break;
+   case "appeal":html=await appealPage();break;
    case "announcements":html=await announcementsPage();break;
    case "members":html=await membersPage();break;
    case "reports":html=await reportsPage();break;
    case "sessions":html=await sessionsPage();break;
-   case "shop":html=await shopPage();break;
+   case "store":html=await shopPage();break;
    case "inventory":html=await inventoryPage();break;
    case "bank":html=await bankPage();break;
    case "dealership":html=await dealershipPage();break;
@@ -263,9 +306,11 @@ async function go(tab){
    case "applications":html=await applicationsPage();break;
    case "staff":html=await staffPage();break;
    case "owner":html=await ownerPage();break;
+   case "appeals":html=await appealsReviewPage();break;
    default:html='<div class="card">Page not found.</div>';
   }
   content.innerHTML=html;
+  if(tab==="chat")await loadChatMessages();
  }catch(e){content.innerHTML=`<div class="card error">${esc(e.message)}</div>`;}
 }
 async function homePage(){
@@ -276,8 +321,12 @@ async function homePage(){
  return `<div class="grid">
  <div class="card"><div class="muted">Bank balance</div><div class="stat green">${money(me.bank_balance??me.balance)}</div></div>
  <div class="card"><div class="muted">Cash balance</div><div class="stat">${money(me.cash_balance)}</div></div>
- <div class="card"><div class="muted">Account role</div><div class="stat">${esc(me.custom_role||me.role||"Member")}</div></div>
+ <div class="card"><div class="muted">Your rank</div><div class="stat">${esc(me.role||"Member")}</div></div>
+ <div class="card"><div class="muted">Your permission level</div><div class="stat">${roleLevel()}</div></div>
  </div>
+ <div class="card"><div class="top"><h3>Welcome to NLRP Network</h3><span class="tag">Community portal</span></div>
+ <p class="muted">Your central hub for roleplay, departments, community discussions and more.</p>
+ <div class="actions"><button onclick="go('categories')">Open category chats</button><button class="secondary" onclick="go('bank')">Open banking</button></div></div>
  <div class="card"><h3>Latest announcements</h3>
  ${(ann.data||[]).map(a=>`<div class="row"><div><b>${esc(a.title||"Announcement")}</b><div class="muted">${esc(a.content||a.message||"")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">No announcements yet.</p>'}
  </div>
@@ -285,6 +334,76 @@ async function homePage(){
  ${(logs.data||[]).map(x=>`<div class="row"><span>${esc(x.action||x.description||"Activity")}</span><span class="small muted">${dateText(x.created_at)}</span></div>`).join("")||'<p class="muted">No recent activity.</p>'}
  </div>`;
 }
+
+/* CATEGORY CHAT */
+
+function categoriesPage(){
+ return `<div class="card"><h3>Community categories</h3><p class="muted">Choose a category to open its chat room.</p>
+ <div class="category-grid">${categories.filter(c=>c[0]!=="Ban Appeals").map(c=>`<button class="category-button" onclick="openCategory('${esc(c[0])}')"><strong>${esc(c[0])}</strong><span>${esc(c[1])}</span></button>`).join("")}</div></div>`;
+}
+async function openCategory(name){
+ currentCategory=name;
+ await go("chat");
+}
+async function chatPage(name){
+ if(!name)return categoriesPage();
+ const {data:category,error}=await db.from("nlrp_categories").select("id,name,is_appeal_category").eq("name",name).maybeSingle();
+ if(error)throw error;
+ if(!category)throw new Error("Category not found.");
+ if(category.is_appeal_category&&!await checkBan())throw new Error("This category is reserved for ban appeals.");
+ if(await checkBan()&&!category.is_appeal_category)throw new Error("Your account is restricted to Ban Appeals.");
+ currentCategory=name;
+ window.activeCategoryId=category.id;
+ return `<div class="card"><div class="top"><div><h3>${esc(name)} Chat</h3><span class="tag">${esc(categories.find(c=>c[0]===name)?.[1]||"Category chat")}</span></div><button class="secondary" onclick="go('categories')">All categories</button></div>
+ <div id="chatMessages" class="chatbox"><p class="muted">Loading messages...</p></div>
+ <div class="chatcomposer"><input id="chatInput" placeholder="Message #${esc(name)}..." maxlength="2000" onkeydown="if(event.key==='Enter')sendChatMessage()"><button onclick="sendChatMessage()">Send</button></div>
+ <p class="muted small">Keep chat respectful and follow NLRP community rules.</p></div>`;
+}
+async function loadChatMessages(){
+ if(!window.activeCategoryId)return;
+ const {data,error}=await db.from("nlrp_category_messages").select("*").eq("category_id",window.activeCategoryId).order("created_at",{ascending:true}).limit(100);
+ if(error){say(error.message,"error");return;}
+ await renderMessages(data||[]);
+ if(chatChannel)db.removeChannel(chatChannel);
+ chatChannel=db.channel("nlrp-chat-"+window.activeCategoryId)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"nlrp_category_messages",filter:"category_id=eq."+window.activeCategoryId},async payload=>{
+  const box=document.getElementById("chatMessages");
+  if(!box)return;
+  const {data}=await db.from("nlrp_category_messages").select("*").eq("category_id",window.activeCategoryId).order("created_at",{ascending:true}).limit(100);
+  await renderMessages(data||[]);
+ }).subscribe();
+}
+async function renderMessages(messages){
+ const box=document.getElementById("chatMessages");
+ if(!box)return;
+ const ids=[...new Set(messages.map(m=>m.user_id))];
+ let names={};
+ if(ids.length){
+  const {data}=await db.from("nlrp_members").select("user_id,username,role").in("user_id",ids);
+  (data||[]).forEach(m=>names[m.user_id]=m.username);
+ }
+ box.innerHTML=messages.map(m=>`<div class="chatmsg"><span class="time">${dateText(m.created_at)}</span><b>${esc(names[m.user_id]||"Member")}</b><div>${esc(m.message)}</div></div>`).join("")||'<p class="muted">No messages yet. Start the conversation.</p>';
+ box.scrollTop=box.scrollHeight;
+}
+async function sendChatMessage(){
+ const input=document.getElementById("chatInput");
+ const message=input?.value.trim();
+ if(!message)return;
+ if(!window.activeCategoryId)return;
+ input.disabled=true;
+ const {error}=await db.from("nlrp_category_messages").insert({category_id:window.activeCategoryId,user_id:me.id,message});
+ input.disabled=false;
+ if(error){say(error.message,"error");return;}
+ input.value="";
+ input.focus();
+}
+function stopChat(){
+ if(chatChannel){db.removeChannel(chatChannel);chatChannel=null;}
+ window.activeCategoryId=null;
+}
+
+/* ANNOUNCEMENTS */
+
 async function announcementsPage(){
  const {data,error}=await db.from("announcements").select("*").order("created_at",{ascending:false}).limit(50);
  if(error)throw error;
@@ -298,31 +417,34 @@ async function newAnnouncement(){
  if(error)return say(error.message,"error");
  say("Announcement posted.","success");go("announcements");
 }
+
+/* MEMBERS */
+
 async function membersPage(){
- const {data,error}=await db.from("profiles").select("id,username,role,custom_role").order("username").limit(200);
+ const {data,error}=await db.from("nlrp_members").select("user_id,username,role,role_level").order("username").limit(200);
  if(error)throw error;
  membersCache=data||[];
  return `<div class="card"><h3>Member directory</h3><input id="memberSearch" placeholder="Search members..." oninput="filterMembers()"><div id="memberRows">${memberRows(membersCache)}</div></div>`;
 }
 function memberRows(list){
- return list.map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.custom_role||m.role||"Member")}</div></div><button class="secondary" onclick="viewMember('${m.id}')">View</button></div>`).join("")||'<p class="muted">No members found.</p>';
+ return list.map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.role||"Member")} • Level ${Number(m.role_level||0)}</div></div><button class="secondary" onclick="viewMember('${m.user_id}')">View</button></div>`).join("")||'<p class="muted">No members found.</p>';
 }
 function filterMembers(){
  const q=document.getElementById("memberSearch").value.toLowerCase();
  document.getElementById("memberRows").innerHTML=memberRows(membersCache.filter(m=>(m.username||"").toLowerCase().includes(q)));
 }
 async function viewMember(id){
- const {data,error}=await db.from("profiles").select("username,role,custom_role").eq("id",id).single();
- if(error)return say(error.message,"error");
- alert(`Username: ${data.username}\nRole: ${data.custom_role||data.role||"Member"}`);
+ const m=membersCache.find(x=>x.user_id===id);
+ if(!m)return;
+ alert(`Username: ${m.username}\nRole: ${m.role||"Member"}\nPermission level: ${m.role_level||0}`);
 }
+
+/* BANKING */
+
 async function bankPage(){
  const {data,error}=await db.from("nlrp_econ_ledger").select("*").order("created_at",{ascending:false}).limit(30);
  const history=error?`<p class="muted">${esc(error.message)}</p>`:(data||[]).map(t=>`<div class="row"><div><b>${esc(t.description||t.transaction_type||"Transaction")}</b><div class="muted small">${dateText(t.created_at)}</div></div><b>${money(t.amount)}</b></div>`).join("")||'<p class="muted">No transactions found.</p>';
- return `<div class="grid">
- <div class="card"><div class="muted">Bank balance</div><div class="stat green">${money(me.bank_balance??me.balance)}</div></div>
- <div class="card"><div class="muted">Cash balance</div><div class="stat">${money(me.cash_balance)}</div></div>
- </div>
+ return `<div class="grid"><div class="card"><div class="muted">Bank balance</div><div class="stat green">${money(me.bank_balance??me.balance)}</div></div><div class="card"><div class="muted">Cash balance</div><div class="stat">${money(me.cash_balance)}</div></div></div>
  <div class="card"><h3>Deposit or withdraw</h3><label>Amount</label><input id="bankAmount" type="number" min="1" placeholder="Amount"><div class="actions"><button onclick="moveMoney('deposit')">Deposit cash</button><button class="secondary" onclick="moveMoney('withdraw')">Withdraw cash</button></div></div>
  <div class="card"><h3>Send money</h3><label>Recipient username</label><input id="payUsername" placeholder="Username"><label>Amount</label><input id="payAmount" type="number" min="1" placeholder="Amount"><button onclick="transferMoney()">Send payment</button></div>
  <div class="card"><h3>Transaction history</h3>${history}</div>`;
@@ -335,25 +457,28 @@ async function moveMoney(action){
  await loadProfile();say("Transaction completed.","success");go("bank");
 }
 async function transferMoney(){
- const username=document.getElementById("payUsername").value.trim();
+ const name=document.getElementById("payUsername").value.trim();
  const amount=Number(document.getElementById("payAmount").value);
- if(!username||amount<=0)return say("Enter a username and valid amount.","error");
- const {error}=await db.rpc("nlrp_econ_transfer",{p_to_username:username,p_amount:amount});
+ if(!name||amount<=0)return say("Enter a username and valid amount.","error");
+ const {error}=await db.rpc("nlrp_econ_transfer",{p_to_username:name,p_amount:amount});
  if(error)return say(error.message,"error");
  await loadProfile();say("Payment sent.","success");go("bank");
 }
+
+/* HIDDEN STORE */
+
 async function shopPage(){
  const {data,error}=await db.from("items").select("*").order("name");
  if(error)throw error;
- return `<div class="card"><div class="top"><h3>Community Shop</h3>${isStaff()?'<button onclick="addShopItem()">Add item</button>':""}</div><div class="grid">
- ${(data||[]).map(i=>`<div class="card"><h3>${esc(i.name)}</h3><p class="muted">${esc(i.description||"")}</p><div class="stat">${money(i.price)}</div><button onclick="buyShopItem('${i.id}')">Purchase</button></div>`).join("")||'<p class="muted">The shop is empty.</p>'}
+ return `<div class="card"><div class="top"><h3>Community Store</h3>${isStaff()?'<button onclick="addShopItem()">Add item</button>':""}</div><div class="grid">
+ ${(data||[]).map(i=>`<div class="card"><h3>${esc(i.name)}</h3><p class="muted">${esc(i.description||"")}</p><div class="stat">${money(i.price)}</div><button onclick="buyShopItem('${i.id}')">Purchase</button></div>`).join("")||'<p class="muted">The store is empty.</p>'}
  </div></div>`;
 }
 async function buyShopItem(id){
  if(!confirm("Purchase this item?"))return;
  const {error}=await db.rpc("buy_item",{p_item_id:id});
  if(error)return say(error.message,"error");
- await loadProfile();say("Purchase completed.","success");go("shop");
+ await loadProfile();say("Purchase completed.","success");go("store");
 }
 async function addShopItem(){
  const name=prompt("Item name");if(!name)return;
@@ -362,14 +487,16 @@ async function addShopItem(){
  if(!Number.isFinite(price)||price<0)return say("Enter a valid price.","error");
  const {error}=await db.from("items").insert({name,description,price});
  if(error)return say(error.message,"error");
- say("Item added.","success");go("shop");
+ say("Item added.","success");go("store");
 }
 async function inventoryPage(){
  const {data,error}=await db.from("inventory").select("qty,item_id,items(name,description)").eq("user_id",me.id);
  if(error)throw error;
- return `<div class="card"><h3>Your inventory</h3>
- ${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.items?.name||"Item")}</b><div class="muted small">${esc(x.items?.description||"")}</div></div><span class="tag">Quantity: ${Number(x.qty||1)}</span></div>`).join("")||'<p class="muted">Your inventory is empty.</p>'}</div>`;
+ return `<div class="card"><h3>Your inventory</h3>${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.items?.name||"Item")}</b><div class="muted small">${esc(x.items?.description||"")}</div></div><span class="tag">Quantity: ${Number(x.qty||1)}</span></div>`).join("")||'<p class="muted">Your inventory is empty.</p>'}</div>`;
 }
+
+/* SESSIONS */
+
 async function sessionsPage(){
  const {data,error}=await db.from("sessions").select("*").order("created_at",{ascending:false}).limit(50);
  if(error)throw error;
@@ -389,12 +516,14 @@ async function joinSession(id){
  if(error)return say(error.message,"error");
  say("Joined session.","success");go("sessions");
 }
+
+/* REPORTS */
+
 async function reportsPage(){
  const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(50);
  if(error)throw error;
  return `<div class="card"><h3>Submit a report</h3><label>Report subject</label><input id="reportSubject" placeholder="Subject"><label>Details</label><textarea id="reportDetails" placeholder="Explain your report"></textarea><button onclick="submitReport()">Submit report</button></div>
- <div class="card"><h3>Your reports</h3>
- ${(data||[]).filter(r=>isStaff()||r.user_id===me.id||r.reporter_id===me.id).map(r=>`<div class="row"><div><b>${esc(r.title||r.subject||"Report")}</b><div class="muted small">${esc(r.status||"Submitted")}</div></div><span class="small muted">${dateText(r.created_at)}</span></div>`).join("")||'<p class="muted">No reports found.</p>'}</div>`;
+ <div class="card"><h3>Your reports</h3>${(data||[]).filter(r=>isStaff()||r.user_id===me.id||r.reporter_id===me.id).map(r=>`<div class="row"><div><b>${esc(r.title||r.subject||"Report")}</b><div class="muted small">${esc(r.status||"Submitted")}</div></div><span class="small muted">${dateText(r.created_at)}</span></div>`).join("")||'<p class="muted">No reports found.</p>'}</div>`;
 }
 async function submitReport(){
  const title=document.getElementById("reportSubject").value.trim();
@@ -404,34 +533,32 @@ async function submitReport(){
  if(error)return say(error.message,"error");
  say("Report submitted.","success");go("reports");
 }
+
+/* TRAINING AND DEPARTMENTS */
+
 function trainingPage(){
- return `<div class="card"><h3>NLRP Community Training</h3><p class="muted">Review the community expectations before participating.</p>
- <div class="notice">Be respectful. Follow staff instructions. Keep roleplay fair. Do not exploit bugs. Use reports to raise concerns. Protect private account information.</div>
- <label><input type="checkbox" id="trainingRules" style="width:auto"> I have read and agree to follow the community rules.</label>
- <button onclick="completeTraining()">Complete training</button>
- <p class="muted small">Training completion is recorded on your profile when the matching database function is available.</p></div>`;
+ return `<div class="card"><h3>NLRP Community Training</h3><p class="muted">Review the community expectations before participating.</p><div class="notice">Be respectful. Follow staff instructions. Keep roleplay fair. Do not exploit bugs. Use reports to raise concerns. Protect private account information.</div><label><input type="checkbox" id="trainingRules" style="width:auto"> I have read and agree to follow the community rules.</label><button onclick="completeTraining()">Complete training</button></div>`;
 }
 async function completeTraining(){
  if(!document.getElementById("trainingRules").checked)return say("Confirm that you read the rules.","error");
- const {error}=await db.from("profiles").update({training_passed:true}).eq("id",me.id);
- if(error)return say(error.message,"error");
- me.training_passed=true;say("Training marked complete.","success");go("training");
+ say("Training acknowledgement recorded for this session.","success");
 }
 async function departmentsPage(){
  const {data,error}=await db.from("department_staff").select("*").eq("user_id",me.id);
  if(error)throw error;
- return `<div class="card"><h3>Your department memberships</h3>
- ${(data||[]).map(d=>`<div class="row"><div><b>${esc(departments.find(x=>x[0]===d.department)?.[1]||d.department)}</b><div class="muted small">${esc(d.staff_rank||"Member")}</div></div><span class="tag">${esc(d.department)}</span></div>`).join("")||'<p class="muted">You are not assigned to a department.</p>'}</div>`;
+ const names={SAHP:"San Andreas Highway Patrol",BSCO:"Blaine County Sheriff's Office",SWAT:"Special Weapons and Tactics",FIRE:"Fire Department",EMS:"Emergency Medical Services",GOVERNMENT:"Government"};
+ return `<div class="card"><h3>Your department memberships</h3>${(data||[]).map(d=>`<div class="row"><div><b>${esc(names[d.department]||d.department)}</b><div class="muted small">${esc(d.staff_rank||"Member")}</div></div><span class="tag">${esc(d.department)}</span></div>`).join("")||'<p class="muted">You are not assigned to a department.</p>'}</div>`;
 }
+
+/* DEPARTMENT HOLDINGS */
+
 async function holdingsPage(){
  const {data,error}=await db.from("nlrp_department_holdings").select("*").order("department");
  if(error)throw error;
- let html=`<div class="card"><h3>Department Financial Holdings</h3><p class="muted">Department accounts and balances.</p></div>`;
+ let html='<div class="card"><h3>Department Financial Holdings</h3><p class="muted">Department accounts and balances.</p></div>';
  for(const a of data||[]){
   html+=`<div class="card"><div class="top"><div><h3>${esc(a.account_name)}</h3><span class="tag">${esc(a.department)}</span></div><div class="stat green">${money(a.balance)}</div></div>`;
-  if(isOwner()){
-   html+=`<label>Amount</label><input id="hold-${esc(a.department)}" type="number" min="1" placeholder="Amount"><label>Reason</label><input id="reason-${esc(a.department)}" placeholder="Transaction reason"><div class="actions"><button onclick="adjustHolding('${esc(a.department)}','deposit')">Deposit</button><button class="secondary" onclick="adjustHolding('${esc(a.department)}','withdraw')">Withdraw</button></div>`;
-  }
+  if(isOwner())html+=`<label>Amount</label><input id="hold-${esc(a.department)}" type="number" min="1" placeholder="Amount"><label>Reason</label><input id="reason-${esc(a.department)}" placeholder="Transaction reason"><div class="actions"><button onclick="adjustHolding('${esc(a.department)}','deposit')">Deposit</button><button class="secondary" onclick="adjustHolding('${esc(a.department)}','withdraw')">Withdraw</button></div>`;
   html+="</div>";
  }
  return html;
@@ -444,12 +571,13 @@ async function adjustHolding(department,action){
  if(error)return say(error.message,"error");
  say("Department account updated.","success");go("holdings");
 }
+
+/* DEALERSHIP */
+
 async function dealershipPage(){
  const {data,error}=await db.from("nlrp_econ_catalog").select("*").order("price");
  if(error)throw error;
- return `<div class="card"><h3>Dealership</h3><div class="grid">
- ${(data||[]).map(v=>`<div class="card"><h3>${esc(v.name||v.title||"Vehicle")}</h3><p class="muted">${esc(v.description||v.category||"")}</p><div class="stat">${money(v.price)}</div><button onclick="purchaseVehicle('${v.id}')">Purchase</button></div>`).join("")||'<p class="muted">No dealership listings available.</p>'}
- </div></div>`;
+ return `<div class="card"><h3>Dealership</h3><div class="grid">${(data||[]).map(v=>`<div class="card"><h3>${esc(v.name||v.title||"Vehicle")}</h3><p class="muted">${esc(v.description||v.category||"")}</p><div class="stat">${money(v.price)}</div><button onclick="purchaseVehicle('${v.id}')">Purchase</button></div>`).join("")||'<p class="muted">No dealership listings available.</p>'}</div></div>`;
 }
 async function purchaseVehicle(id){
  if(!confirm("Purchase this listing?"))return;
@@ -457,12 +585,14 @@ async function purchaseVehicle(id){
  if(error)return say(error.message,"error");
  say("Purchase completed.","success");go("dealership");
 }
+
+/* APPLICATIONS */
+
 async function applicationsPage(){
  const {data,error}=await db.from("applications").select("*").order("created_at",{ascending:false}).limit(50);
  if(error)throw error;
  return `<div class="card"><h3>Submit an application</h3><label>Application department</label><select id="appDepartment"><option>PS5 Staff</option><option>PS4 Staff</option><option>Economy Staff</option><option>Training Staff</option><option>SAHP</option><option>BSCO</option></select><label>Why are you applying?</label><textarea id="appReason"></textarea><button onclick="submitApplication()">Submit application</button></div>
- <div class="card"><h3>Applications</h3>
- ${(data||[]).filter(a=>isStaff()||a.user_id===me.id).map(a=>`<div class="row"><div><b>${esc(a.department||a.type||"Application")}</b><div class="muted small">${esc(a.status||"Pending")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">No applications found.</p>'}</div>`;
+ <div class="card"><h3>Applications</h3>${(data||[]).filter(a=>isStaff()||a.user_id===me.id).map(a=>`<div class="row"><div><b>${esc(a.department||a.type||"Application")}</b><div class="muted small">${esc(a.status||"Pending")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">No applications found.</p>'}</div>`;
 }
 async function submitApplication(){
  const department=document.getElementById("appDepartment").value;
@@ -472,54 +602,126 @@ async function submitApplication(){
  if(error)return say(error.message,"error");
  say("Application submitted.","success");go("applications");
 }
+
+/* MODERATION AND STAFF */
+
 async function staffPage(){
  if(!isStaff())return '<div class="card">Staff access required.</div>';
- const {data,error}=await db.from("activity_logs").select("*").order("created_at",{ascending:false}).limit(40);
+ const {data,error}=await db.from("nlrp_moderation_actions").select("*").order("created_at",{ascending:false}).limit(40);
  if(error)throw error;
- return `<div class="card"><h3>Staff tools</h3><p class="muted">Staff activity and community management.</p>
- <div class="actions"><button onclick="go('reports')">Review reports</button><button class="secondary" onclick="go('applications')">Review applications</button><button class="secondary" onclick="go('members')">Member directory</button></div></div>
- <div class="card"><h3>Recent activity</h3>${(data||[]).map(x=>`<div class="row"><span>${esc(x.action||x.description||"Activity")}</span><span class="muted small">${dateText(x.created_at)}</span></div>`).join("")||'<p class="muted">No activity.</p>'}</div>`;
+ return `<div class="card"><h3>Staff tools</h3><p class="muted">Use commands to moderate members. Trial moderators and staff can warn, strike and kick. Higher-ups can ban and unban.</p><div class="notice">Try /warn username reason, /strike username reason, /kick username reason or /ban username reason.</div><div class="actions"><button onclick="go('reports')">Review reports</button><button class="secondary" onclick="go('applications')">Applications</button><button class="secondary" onclick="go('members')">Member directory</button><button class="secondary" onclick="go('appeals')">Ban appeals</button></div></div>
+ <div class="card"><h3>Recent moderation actions</h3>${(data||[]).map(x=>`<div class="row"><div><b>${esc(x.action_type)}</b><div class="muted small">${esc(x.reason)}</div></div><span class="small muted">${dateText(x.created_at)}</span></div>`).join("")||'<p class="muted">No moderation actions yet.</p>'}</div>`;
 }
-async function ownerPage(){
- if(!isOwner())return '<div class="card">Owner access required.</div>';
- const {data,error}=await db.from("profiles").select("id,username,role,custom_role_level").order("username").limit(200);
- if(error)throw error;
- return `<div class="card"><h3>Network Owner Console</h3><div class="stat">Urfavtwin</div><p class="muted">Network Owner</p></div>
- <div class="card"><h3>Member role management</h3>
- ${(data||[]).map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.role||"member")}</div></div><button class="secondary" onclick="changeRole('${m.id}','${esc(m.username)}')">Change role</button></div>`).join("")}</div>`;
-}
-async function changeRole(id,username){
- const role=prompt("Enter role for "+username+" (member, staff, trainer, host, owner)");
- if(!role)return;
- const {error}=await db.rpc("set_role",{p_user_id:id,p_role:role});
+async function moderateCommand(action,args){
+ if(!isStaff())return say("Staff permissions required.","error");
+ if(["ban","unban"].includes(action)&&!isHigher())return say("Only higher-ups can ban or unban members.","error");
+ const targetName=args.shift();
+ const reason=args.join(" ").trim()||"No reason provided";
+ if(!targetName)return say("Usage: /"+action+" username reason","error");
+ const {data,error}=await db.from("nlrp_members").select("user_id,username,role_level").ilike("username",targetName).limit(1).maybeSingle();
  if(error)return say(error.message,"error");
- say("Role updated.","success");go("owner");
+ if(!data)return say("Member not found.","error");
+ const {data:result,error:rpcError}=await db.rpc("nlrp_moderate_member",{
+  p_target_user:data.user_id,
+  p_action:action,
+  p_reason:reason,
+  p_ban_hours:null
+ });
+ if(rpcError)return say(rpcError.message,"error");
+ say(`${action} action completed for ${data.username}.`,"success");
+}
+async function appealsReviewPage(){
+ if(!isHigher())return '<div class="card">Higher-up access required.</div>';
+ const {data,error}=await db.from("nlrp_ban_appeals").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;
+ let names={};
+ const ids=[...new Set((data||[]).map(x=>x.user_id))];
+ if(ids.length){
+  const {data:users}=await db.from("nlrp_members").select("user_id,username").in("user_id",ids);
+  (users||[]).forEach(x=>names[x.user_id]=x.username);
+ }
+ return `<div class="card"><h3>Ban appeals</h3>${(data||[]).map(a=>`<div class="card"><b>${esc(names[a.user_id]||"Member")}</b><span class="tag">${esc(a.status)}</span><p>${esc(a.appeal_reason)}</p><div class="muted small">${dateText(a.created_at)}</div>${a.status==="pending"?`<label>Staff response</label><input id="appeal-response-${a.id}" placeholder="Response"><div class="actions"><button onclick="reviewAppeal('${a.id}','accepted')">Accept appeal</button><button class="danger" onclick="reviewAppeal('${a.id}','denied')">Deny appeal</button></div>`:""}</div>`).join("")||'<p class="muted">No appeals submitted.</p>'}</div>`;
+}
+async function reviewAppeal(id,decision){
+ const response=document.getElementById("appeal-response-"+id)?.value||"";
+ const {error}=await db.rpc("nlrp_review_ban_appeal",{p_appeal_id:id,p_decision:decision,p_response:response});
+ if(error)return say(error.message,"error");
+ say("Appeal reviewed.","success");go("appeals");
+}
+async function appealPage(){
+ const {data,error}=await db.from("nlrp_member_moderation").select("*").eq("user_id",me.id).maybeSingle();
+ if(error)throw error;
+ const {data:appeals}=await db.from("nlrp_ban_appeals").select("*").eq("user_id",me.id).order("created_at",{ascending:false});
+ return `<div class="card"><h3>Your account is restricted</h3><p>Your account can only access the Ban Appeals category while your ban is active.</p><div class="notice"><b>Ban reason:</b> ${esc(data?.ban_reason||"No reason provided")}<br><b>Expires:</b> ${data?.ban_expires_at?dateText(data.ban_expires_at):"Permanent or indefinite"}</div><h3>Submit an appeal</h3><textarea id="appealReason" placeholder="Explain why you believe this ban should be reviewed."></textarea><button onclick="submitAppeal()">Submit appeal</button></div>
+ <div class="card"><h3>Your appeal history</h3>${(appeals||[]).map(a=>`<div class="row"><div><b>${esc(a.status)}</b><div class="muted small">${esc(a.staff_response||"No staff response yet")}</div></div><span class="small muted">${dateText(a.created_at)}</span></div>`).join("")||'<p class="muted">You have not submitted an appeal.</p>'}</div>`;
+}
+async function submitAppeal(){
+ const reason=document.getElementById("appealReason").value.trim();
+ if(reason.length<10)return say("Please provide more detail for your appeal.","error");
+ const {error}=await db.rpc("nlrp_submit_ban_appeal",{p_reason:reason});
+ if(error)return say(error.message,"error");
+ say("Your appeal was submitted.","success");go("appeal");
 }
 
-function runCommand(value){
- const command=(value||"").trim().toLowerCase();
- const map={
-  "/home":"home","/balance":"bank","/bank":"bank","/shop":"shop",
-  "/inventory":"inventory","/members":"members","/sessions":"sessions",
-  "/training":"training","/reports":"reports","/holdings":"holdings",
-  "/announcements":"announcements"
- };
+/* OWNER CONSOLE */
+
+async function ownerPage(){
+ if(!isOwner())return '<div class="card">Owner access required.</div>';
+ const {data,error}=await db.from("nlrp_members").select("user_id,username,role,role_level").order("username").limit(250);
+ if(error)throw error;
+ return `<div class="card"><h3>Network Owner Console</h3><div class="stat">Urfavtwin</div><p class="muted">Network Owner</p><p>Manage permission levels for members below.</p></div>
+ <div class="card"><h3>Member permissions</h3>${(data||[]).map(m=>`<div class="row"><div><b>${esc(m.username)}</b><div class="muted small">${esc(m.role||"Member")} • Level ${Number(m.role_level||0)}</div></div><button class="secondary" onclick="changeRole('${m.user_id}','${esc(m.username)}',${Number(m.role_level||0)})">Set level</button></div>`).join("")}</div>`;
+}
+async function changeRole(id,name,current){
+ const levelText=prompt("Permission level for "+name+". Member 0, Trial Mod 50, Staff 60, Higher-up 100, Owner 1000.",String(current));
+ if(levelText===null)return;
+ const level=Number(levelText);
+ if(!Number.isInteger(level)||level<0||level>1000)return say("Enter a whole number from 0 to 1000.","error");
+ const role=level>=1000?"Network Owner":level>=100?"Higher-up":level>=60?"Staff":level>=50?"Trial Moderator":"Member";
+ const {error}=await db.from("nlrp_members").update({role,role_level:level,updated_at:new Date().toISOString()}).eq("user_id",id);
+ if(error)return say(error.message,"error");
+ say("Member permissions updated.","success");go("owner");
+}
+
+/* COMMAND SYSTEM */
+
+function commandHelp(){
+ const normal=commandList.filter(c=>!["/warn","/strike","/kick","/ban","/unban","/appeals"].includes(c[0]));
+ let output="Available commands: "+normal.map(c=>c[0]).join(", ");
+ if(isStaff())output+=". Staff: /warn /strike /kick";
+ if(isHigher())output+=". Higher-ups: /ban /unban /appeals";
+ say(output);
+}
+async function runCommand(value){
+ const raw=(value||"").trim();
+ const input=raw.toLowerCase();
  document.getElementById("commandInput").value="";
  document.getElementById("commandResults").classList.add("hidden");
- if(command==="/help"){
-  say("Commands: "+commands.map(c=>c[0]).join(" • "));
-  return;
- }
+ if(input==="/help"||input==="!help")return commandHelp();
+ const parts=raw.split(/\s+/);
+ const command=parts.shift().toLowerCase();
+ const map={
+  "/home":"home","/categories":"categories","/chat":"categories",
+  "/balance":"bank","/bank":"bank","/inventory":"inventory",
+  "/members":"members","/sessions":"sessions","/training":"training",
+  "/reports":"reports","/holdings":"holdings","/announcements":"announcements"
+ };
+ if(command==="/store"||command==="!store")return go("store");
  if(map[command])return go(map[command]);
- if(command.startsWith("/"))say("Unknown command. Type /help.","error");
+ if(["/warn","/strike","/kick","/ban","/unban"].includes(command))return moderateCommand(command.slice(1),parts);
+ if(command==="/appeals"){
+  if(!isHigher())return say("Higher-up permissions required.","error");
+  return go("appeals");
+ }
+ if(command.startsWith("/")||command.startsWith("!"))say("Unknown command. Type /help.","error");
 }
 function setupCommands(){
  const input=document.getElementById("commandInput");
  const results=document.getElementById("commandResults");
  input.addEventListener("input",()=>{
   const q=input.value.toLowerCase();
-  if(!q.startsWith("/")){results.classList.add("hidden");return;}
-  const found=commands.filter(c=>c[0].startsWith(q));
+  if(!q.startsWith("/")&&!q.startsWith("!")){results.classList.add("hidden");return;}
+  const found=commandList.filter(c=>c[0].startsWith(q));
   results.innerHTML=found.map(c=>`<div class="command-option" data-command="${c[0]}"><b>${c[0]}</b>${c[1]}</div>`).join("")||'<div class="command-option">No matching commands</div>';
   results.classList.remove("hidden");
   results.querySelectorAll("[data-command]").forEach(el=>el.addEventListener("click",()=>runCommand(el.dataset.command)));
