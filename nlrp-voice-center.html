@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLRP Voice Center</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--panel2:#18243a;--line:#2b3b55;--blue:#3987ff;--red:#f05262;--text:#f4f7ff;--muted:#9aaac2;--green:#42d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px;background:linear-gradient(110deg,#101c34,#16101f);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:18px}
+.notice{background:#201d13;border:1px solid #69542a;padding:12px 14px;border-radius:12px;color:#f5d99b;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+input,button,textarea{font:inherit;border-radius:9px;border:1px solid var(--line);padding:10px 12px;background:#0c1422;color:var(--text)}
+input{min-width:220px;flex:1}button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.danger{background:#4a2029;border-color:#71313d}
+.status{color:var(--muted);font-size:13px;min-height:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+section,.sidecard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.category{margin:0 0 16px}.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px}
+.room{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;min-height:48px}
+.room small{display:block;color:var(--muted);font-size:11px}.room.active{border-color:var(--blue);background:#142748}
+.people{color:var(--muted);font-size:12px;white-space:nowrap}
+#memberList{padding-left:18px;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:125px;resize:vertical}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.dept{overflow:hidden;padding:0}.dept img{width:100%;height:105px;object-fit:cover;background:linear-gradient(120deg,#162e50,#44212c);display:block}.dept .inner{padding:12px}.dept p{color:var(--muted);font-size:13px;min-height:40px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:12px}.sidecard{order:-1}}
+</style>
+</head>
+<body>
+<header><h1>NLRP Voice Center</h1><p>No Limit Roleplay · Voice rooms, session briefings and department information</p></header>
+<main>
+<div class="notice"><b>Setup required:</b> This page becomes live voice only after a LiveKit server and a secure token endpoint are configured. Never put a LiveKit API secret or Supabase service-role key in this file.</div>
+<section>
+<h2>Connect to voice</h2>
+<div class="toolbar">
+<input id="serverUrl" placeholder="LiveKit server URL (wss://...)" autocomplete="url">
+<input id="tokenEndpoint" placeholder="Secure token endpoint URL" autocomplete="url">
+<button class="primary" id="connectBtn">Connect</button>
+<button id="leaveBtn" disabled>Leave room</button>
+</div>
+<div class="toolbar">
+<button id="muteBtn" disabled>Mute microphone</button>
+<button id="unmuteBtn" disabled>Unmute microphone</button>
+</div>
+<div class="status" id="status">Not connected. Choose a room after configuring the connection.</div>
+<div class="status" id="currentRoom">No room selected.</div>
+</section>
+<div class="layout">
+<div>
+<div id="roomCategories"></div>
+<section><h2>Session briefing</h2>
+<p class="status">The host can read this before the session. Members can confirm after listening.</p>
+<textarea id="briefingText">Welcome to the NLRP session. Please follow the server rules, keep roleplay respectful, use the correct radio channels, follow host instructions, and remain within the session area. Set your minimap according to the session host's instructions. Do not disrupt other scenes. If you need help, contact staff.</textarea>
+<div class="toolbar"><button id="readBriefing">Read briefing aloud</button><button id="stopReading">Stop reading</button><button id="confirmBriefing">I heard the briefing</button></div>
+<div class="status" id="briefingStatus">0 members confirmed on this device.</div>
+</section>
+<section><h2>Department information</h2><p class="status">Department cards are examples. Replace the image URLs and descriptions with your official department information.</p><div class="cards" id="departments"></div><div class="status" id="departmentStatus">No department selected.</div></section>
+</div>
+<aside>
+<div class="sidecard"><h2>In this room</h2><div id="roomMembers" class="status">Connect and join a room to see participants.</div><ul id="memberList"></ul></div>
+<div class="sidecard"><h2>Voice safety</h2><p class="status">Keep rooms member-only. Use role checks in the token endpoint, have moderators available, and do not share personal contact details in voice rooms.</p></div>
+</aside>
+</div>
+</main>
+<footer>NLRP Network · Voice Center add-on</footer>
+<script type="module">
+import { Room, RoomEvent, createLocalAudioTrack } from "https://esm.sh/livekit-client@2.15.6";
+const $=id=>document.getElementById(id);
+const categories=[
+["CIV Training",["CIV Training Room 1","CIV Training Room 2","CIV Training Room 3"]],
+["LEO Training",["LEO Training Room 1","LEO Training Room 2","LEO Training Room 3"]],
+["Platform Sessions",["PS5 Session Briefing","PS4 Session Briefing","PS5 Session Voice","PS4 Session Voice"]],
+["Statewide RTO",Array.from({length:97},(_,i)=>`Statewide RTO ${i+1}`)],
+["RP Locations",["Hospital","Police Station","Sheriff Station","Fire Station","Dealership Office","Mechanic Shop","Airport","Courthouse","Bank"]],
+["Scenes",["Scene 1","Scene 2","Scene 3","Scene 4","Scene 5"]],
+["Emergency Services",["Dispatch","EMS Communications","Fire Communications","LEO Communications","Emergency Services Briefing"]],
+["Staff Offices",["Network Owner Office","Ownership Office","Senior Directors Office","Directors Office","Managers Office","Supervisors Office","Staff Office","Internal Affairs Office"]]
+];
+let room=null,activeRoomName="",localTrack=null,confirmed=0;
+const roomCounts=new Map();
+function renderRooms(){
+ const root=$("roomCategories");root.innerHTML="";
+ categories.forEach(([title,names])=>{
+  const wrap=document.createElement("section");wrap.className="category";
+  const heading=document.createElement("h2");heading.textContent=title;wrap.append(heading);
+  const grid=document.createElement("div");grid.className="rooms";
+  names.forEach(name=>{
+   const b=document.createElement("button");b.className="room";b.dataset.room=name;
+   const label=document.createElement("span");label.textContent=name;
+   const count=document.createElement("span");count.className="people";count.textContent=roomCounts.get(name)||"Join";
+   b.append(label,count);b.addEventListener("click",()=>joinRoom(name));grid.append(b);
+  });wrap.append(grid);root.append(wrap);
+ });
+}
+renderRooms();
+const deptData=[
+ ["SASP","State law enforcement roleplay department.","https://images.unsplash.com/photo-1453873531674-2151bcd01707?w=900"],
+ ["BSCO","County sheriff roleplay department.","https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900"],
+ ["EMS","Emergency medical services roleplay department.","https://images.unsplash.com/photo-1587745416684-47953f16f02f?w=900"],
+ ["Fire Department","Fire and rescue roleplay department.","https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900"],
+ ["Dispatch","Emergency communications and coordination roleplay.","https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900"],
+ ["Civilian","Civilian roleplay and community activities.","https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=900"]
+];
+deptData.forEach(([name,desc,img])=>{
+ const card=document.createElement("article");card.className="sidecard dept";
+ const image=document.createElement("img");image.src=img;image.alt=name+" department";image.loading="lazy";
+ const inner=document.createElement("div");inner.className="inner";
+ const h=document.createElement("h3");h.textContent=name;
+ const p=document.createElement("p");p.textContent=desc;
+ const btn=document.createElement("button");btn.textContent="Select department";btn.addEventListener("click",()=>{$("departmentStatus").textContent="Selected: "+name+" (display only; connect this to your existing training/profile system to save it).";});
+ inner.append(h,p,btn);card.append(image,inner);$("departments").append(card);
+});
+function setStatus(s){$("status").textContent=s}
+async function fetchToken(roomName){
+ const endpoint=$("tokenEndpoint").value.trim();
+ if(!endpoint)throw new Error("Enter your secure token endpoint URL first.");
+ const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({room:roomName})});
+ if(!response.ok)throw new Error("Token request failed ("+response.status+").");
+ const data=await response.json();
+ if(!data.token||!data.serverUrl)throw new Error("Token endpoint must return { token, serverUrl }.");
+ return data;
+}
+async function joinRoom(name){
+ if(!room){setStatus("Connect to LiveKit first.");return}
+ try{
+  if(room.state==="connected")await room.disconnect();
+  const {token,serverUrl}=await fetchToken(name);
+  await room.connect(serverUrl,token);
+  activeRoomName=name;$("currentRoom").textContent="Joined: "+name;
+  document.querySelectorAll(".room").forEach(b=>b.classList.toggle("active",b.dataset.room===name));
+  $("leaveBtn").disabled=false;$("muteBtn").disabled=false;$("unmuteBtn").disabled=false;
+  setStatus("Connected to "+name+". Allow microphone access when prompted.");
+  try{localTrack=await createLocalAudioTrack();await room.localParticipant.publishTrack(localTrack)}catch(e){setStatus("Joined "+name+" but microphone is unavailable: "+e.message)}
+  updateMembers();
+ }catch(e){setStatus("Could not join room: "+e.message)}
+}
+function updateMembers(){
+ if(!room)return;
+ const participants=[room.localParticipant,...room.remoteParticipants.values()];
+ $("roomMembers").textContent=participants.length+" participant(s) connected.";
+ $("memberList").innerHTML="";
+ participants.forEach(p=>{const li=document.createElement("li");li.textContent=p.identity+(p.isSpeaking?" · speaking":"");$("memberList").append(li)});
+}
+$("connectBtn").addEventListener("click",()=>{
+ const url=$("serverUrl").value.trim();
+ if(!url.startsWith("wss://")&&!url.startsWith("ws://")){setStatus("Enter a valid LiveKit WebSocket URL.");return}
+ room=new Room({adaptiveStream:true,dynacast:true});
+ room.on(RoomEvent.ParticipantConnected,updateMembers);room.on(RoomEvent.ParticipantDisconnected,updateMembers);room.on(RoomEvent.ActiveSpeakersChanged,updateMembers);
+ room.on(RoomEvent.Disconnected,()=>{setStatus("Disconnected.");$("leaveBtn").disabled=true;});
+ setStatus("LiveKit client ready. Choose a room to request a secure access token.");
+});
+$("leaveBtn").addEventListener("click",async()=>{if(localTrack){localTrack.stop();localTrack=null}if(room)await room.disconnect();activeRoomName="";$("currentRoom").textContent="No room selected.";$("leaveBtn").disabled=true;$("muteBtn").disabled=true;$("unmuteBtn").disabled=true;setStatus("You left the voice room.");});
+$("muteBtn").addEventListener("click",async()=>{if(room)await room.localParticipant.setMicrophoneEnabled(false);setStatus("Microphone muted.");});
+$("unmuteBtn").addEventListener("click",async()=>{if(room)try{await room.localParticipant.setMicrophoneEnabled(true);setStatus("Microphone unmuted.")}catch(e){setStatus("Microphone permission is needed: "+e.message)}});
+$("readBriefing").addEventListener("click",()=>{if(!("speechSynthesis"in window)){setStatus("Speech playback is not supported on this device.");return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance($("briefingText").value));});
+$("stopReading").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel()});
+$("confirmBriefing").addEventListener("click",()=>{confirmed++;$("briefingStatus").textContent=confirmed+" confirmation(s) on this device. Connect this button to your member database for a shared attendance record.";});
+</script>
+</body>
+</html>
