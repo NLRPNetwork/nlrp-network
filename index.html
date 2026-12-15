@@ -7,652 +7,543 @@
 <title>NLRP Network</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#080b12;
-  --panel:#111827;
-  --panel2:#172235;
-  --line:#273449;
-  --blue:#2878ff;
-  --red:#e13d4e;
-  --text:#f4f7fc;
-  --muted:#9baac0;
+:root{
+  --bg:#070a11;--panel:#101724;--panel2:#151f30;--line:#263247;
+  --blue:#247cff;--red:#e13b4b;--text:#f3f6fc;--muted:#94a2b8;
+  --green:#35c98a;--gold:#e7b84b
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
-#authScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
-.authbox{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
-.logo{font-size:27px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--blue)}
-.sub{color:var(--muted);font-size:13px;margin:8px 0 22px}
-input,textarea,select{width:100%;background:#080f1c;border:1px solid var(--line);color:white;padding:12px;border-radius:9px;margin:7px 0;outline:none}
+#authScreen{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(130deg,#07101e,#101827 55%,#170d18)}
+.authBox{width:min(420px,100%);background:#101724;border:1px solid var(--line);padding:30px;border-radius:18px;box-shadow:0 20px 70px #0008}
+.logo{font-size:28px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--red)}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+input,textarea,select{width:100%;background:#080f1b;color:white;border:1px solid var(--line);padding:12px;border-radius:9px;outline:none;margin:6px 0 13px}
 textarea{min-height:100px;resize:vertical}
-button{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:700}
-button.secondary{background:#26354b}
-button.danger{background:#a72e3c}
-button:disabled{opacity:.5;cursor:not-allowed}
-.authbox button{width:100%;margin-top:9px}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+button.primary{background:var(--blue);color:white;border:0;padding:11px 16px;border-radius:9px;font-weight:700}
+button.secondary{background:#202c40;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:9px}
+button.danger{background:#54202b;color:#fff;border:1px solid #813544;padding:9px 12px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.authTabs{display:flex;gap:8px;margin:20px 0}
+.authTabs button{flex:1}
 #app{display:none;min-height:100vh}
-header{height:65px;background:#0d1421;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
-.header-right{display:flex;align-items:center;gap:10px}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{width:245px;background:#0d1421;border-right:1px solid var(--line);padding:17px;flex-shrink:0}
-.navlabel{color:var(--muted);font-size:10px;font-weight:bold;letter-spacing:1.5px;margin:20px 0 8px}
-.nav{width:100%;text-align:left;background:transparent;color:#cbd5e1;margin:2px 0;padding:11px}
-.nav:hover,.nav.active{background:#1a2a43;color:white}
-main{flex:1;padding:25px;min-width:0;max-width:1200px;margin:auto;width:100%}
-.page{display:none}
-.page.active{display:block}
-h1{font-size:27px;margin:0 0 8px}
-h2{font-size:18px;margin:0 0 14px}
-.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px}
-.stat{font-size:29px;font-weight:900;margin-top:9px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0b111c;border-right:1px solid var(--line);padding:20px 14px;overflow:auto;z-index:5}
+.brand{padding:5px 10px 22px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.brand .logo{font-size:22px}
+.navLabel{font-size:10px;letter-spacing:1.5px;color:#65748b;font-weight:800;padding:14px 10px 6px}
+.nav button{width:100%;text-align:left;background:transparent;border:0;color:#aebbd0;padding:11px 12px;border-radius:8px;margin:2px 0}
+.nav button:hover,.nav button.active{background:#17243a;color:white}
+.nav button.active{border-left:3px solid var(--blue)}
+.sideBottom{border-top:1px solid var(--line);margin-top:20px;padding:15px 8px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0b111c}
+.topbar small{color:var(--muted)}
+.content{padding:28px;max-width:1450px;margin:auto}
+.pageTitle{font-size:25px;font-weight:850;margin:0 0 7px}
+.pageDesc{color:var(--muted);font-size:13px;margin-bottom:23px}
+.banner{border:1px solid #263a59;border-radius:16px;padding:28px;background:linear-gradient(100deg,#07172cdd,#101a2bdd 60%,#24101bdd),url('nlrp-banner.webp') center/cover;min-height:170px;display:flex;flex-direction:column;justify-content:center;margin-bottom:22px}
+.banner h1{font-size:30px;margin:0 0 8px}
+.banner p{color:#c1cce0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;min-width:0}
+.card h3{margin:0 0 9px;font-size:16px}
+.card p{color:var(--muted);font-size:13px;line-height:1.5}
+.stat{font-size:27px;font-weight:850;margin-top:10px}
+.statLabel{font-size:12px;color:var(--muted)}
+.cardAction{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#1d2a40;color:#b8d2ff}
+.pill.pending{background:#45371b;color:#f2ce76}
+.pill.approved,.pill.active{background:#123b30;color:#6ee2ad}
+.pill.denied,.pill.rejected{background:#48202a;color:#ff9ba7}
+.list{display:flex;flex-direction:column;gap:10px}
+.listItem{background:#0c1421;border:1px solid var(--line);border-radius:10px;padding:13px}
+.listItem strong{display:block;margin-bottom:5px}
+.listItem small{color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
-.row button{flex:0 0 auto}
-.item{padding:13px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border:0}
-.tag{display:inline-block;background:#1c3459;color:#9fc5ff;padding:4px 8px;border-radius:6px;font-size:11px}
-#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#26354b;padding:12px 18px;border-radius:10px;z-index:20;max-width:90%;display:none}
-#chatMessages{height:390px;overflow:auto;padding:10px;background:#080f1c;border-radius:10px;margin-bottom:10px}
-.chatmsg{padding:10px;border-bottom:1px solid #1d2a3b;overflow-wrap:anywhere}
-.chatmsg b{color:#80b2ff}
-.small{font-size:12px;color:var(--muted)}
-@media(max-width:750px){
- .layout{display:block}
- aside{width:100%;display:flex;overflow-x:auto;padding:8px;gap:5px;border-right:0;border-bottom:1px solid var(--line)}
- .navlabel{display:none}
- .nav{white-space:nowrap;width:auto;flex-shrink:0;margin:0}
- main{padding:17px}
- header{padding:0 12px}
- .logo{font-size:20px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.muted{color:var(--muted)}
+.notice{padding:12px;border:1px solid #30476a;background:#10203a;border-radius:9px;color:#c9dcff;font-size:13px;margin:12px 0}
+.error{padding:12px;border:1px solid #73313c;background:#30151d;border-radius:9px;color:#ffabb5;font-size:13px;margin:12px 0}
+.success{padding:12px;border:1px solid #28684f;background:#102c22;border-radius:9px;color:#8ce8bc;font-size:13px;margin:12px 0}
+.tableWrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:#94a2b8;font-size:11px;text-transform:uppercase}
+.messageBox{height:390px;overflow:auto;background:#080f1b;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.message{padding:9px 11px;background:#142238;border-radius:9px;margin:8px 0;max-width:85%}
+.message.mine{margin-left:auto;background:#183b68}
+.message small{display:block;color:#9eacc1;font-size:10px;margin-bottom:5px}
+.mobileMenu{display:none}
+#toast{position:fixed;bottom:20px;right:20px;z-index:20;max-width:330px;background:#17243a;border:1px solid #405675;padding:13px 17px;border-radius:10px;display:none}
+@media(max-width:900px){
+ .sidebar{width:220px}.main{margin-left:220px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .sidebar{display:none;width:260px;box-shadow:20px 0 60px #0009}
+ .sidebar.open{display:block}
+ .main{margin-left:0}.topbar{padding:0 15px}
+ .mobileMenu{display:inline-block}
+ .content{padding:18px 14px}
+ .grid,.grid.two{grid-template-columns:1fr}
+ .banner{padding:20px}.banner h1{font-size:24px}
 }
 </style>
 </head>
 <body>
 
 <section id="authScreen">
- <div class="authbox">
+ <div class="authBox">
   <div class="logo">NLRP <span>NETWORK</span></div>
-  <div class="sub">NO LIMIT ROLEPLAY COMMUNITY PORTAL</div>
-  <div id="authError" class="small"></div>
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
-  <input id="username" placeholder="Username (for new accounts)">
-  <button id="loginBtn" onclick="login()">Sign In</button>
-  <button class="secondary" onclick="signup()">Create Account</button>
-  <p class="small">Use the email and password registered with NLRP Network.</p>
+  <div class="sub">The official No Limit Roleplay network</div>
+  <div class="authTabs">
+   <button class="primary" id="loginTab" onclick="setAuthMode('login')">Sign in</button>
+   <button class="secondary" id="signupTab" onclick="setAuthMode('signup')">Create account</button>
+  </div>
+  <div id="signupFields" style="display:none">
+   <label>Username</label><input id="authUsername" placeholder="Choose a username" maxlength="24">
+   <label>Display name</label><input id="authDisplay" placeholder="Your display name" maxlength="35">
+  </div>
+  <label>Email</label><input id="authEmail" type="email" placeholder="Email address">
+  <label>Password</label><input id="authPassword" type="password" placeholder="Password">
+  <button class="primary" id="authSubmit" style="width:100%" onclick="submitAuth()">Sign in</button>
+  <div id="authMessage"></div>
+  <p class="sub">Use your existing NLRP account to sign in.</p>
  </div>
 </section>
 
 <div id="app">
- <header>
-  <div class="logo">NLRP <span>NETWORK</span></div>
-  <div class="header-right">
-   <span id="headerUser" class="small"></span>
-   <button class="secondary" onclick="logout()">Logout</button>
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">
+   <div class="logo">NLRP <span>NETWORK</span></div>
+   <div class="sub">No Limit Roleplay</div>
   </div>
- </header>
+  <nav class="nav">
+   <div class="navLabel">NETWORK</div>
+   <button class="active" data-page="dashboard" onclick="navigate('dashboard')">⌂ Dashboard</button>
+   <button data-page="members" onclick="navigate('members')">◎ Members</button>
+   <button data-page="announcements" onclick="navigate('announcements')">▤ Announcements</button>
+   <button data-page="events" onclick="navigate('events')">▦ Events</button>
+   <button data-page="suggestions" onclick="navigate('suggestions')">✧ Suggestions</button>
+   <div class="navLabel">DEPARTMENTS</div>
+   <button data-page="departments" onclick="navigate('departments')">▦ Department directory</button>
+   <button data-page="applications" onclick="navigate('applications')">▣ Applications</button>
+   <button data-page="promotions" onclick="navigate('promotions')">⇧ CIV promotions</button>
+   <div class="navLabel">COMMUNICATION</div>
+   <button data-page="community" onclick="openChat('community')">◉ Community chat</button>
+   <button data-page="staffchat" onclick="openChat('staff')">◆ Staff chat</button>
+   <button data-page="tickets" onclick="navigate('tickets')">▤ Support tickets</button>
+   <button data-page="reports" onclick="navigate('reports')">⚑ Reports</button>
+   <div class="navLabel">YOUR ACCOUNT</div>
+   <button data-page="profile" onclick="navigate('profile')">◉ My profile</button>
+   <button data-page="notifications" onclick="navigate('notifications')">♧ Notifications</button>
+   <div class="navLabel" id="ownerNavLabel" style="display:none">OWNER</div>
+   <button data-page="owner" id="ownerNav" style="display:none" onclick="navigate('owner')">⚙ Owner controls</button>
+  </nav>
+  <div class="sideBottom">
+   <div id="sideUser" style="font-weight:700">Member</div>
+   <div id="sideRole" class="sub">Member</div>
+   <button class="secondary" style="width:100%;margin-top:12px" onclick="logout()">Sign out</button>
+  </div>
+ </aside>
 
- <div class="layout">
-  <aside>
-   <div class="navlabel">MAIN</div>
-   <button class="nav active" onclick="showPage('home',this)">Dashboard</button>
-   <button class="nav" onclick="showPage('members',this)">Members</button>
-   <button class="nav" onclick="showPage('community',this)">Community Chat</button>
-   <button class="nav" onclick="showPage('announcements',this)">Announcements</button>
-
-   <div class="navlabel">COMMUNITY</div>
-   <button class="nav" onclick="showPage('applications',this)">Applications</button>
-   <button class="nav" onclick="showPage('civilian',this)">Civilian Training</button>
-   <button class="nav" onclick="showPage('reports',this)">Reports</button>
-
-   <div class="navlabel">STAFF</div>
-   <button class="nav" onclick="showPage('staffchat',this)">Staff Chat</button>
-   <button class="nav" onclick="showPage('departments',this)">Departments</button>
-   <button class="nav" onclick="showPage('owner',this)">Owner Controls</button>
-   <button class="nav" onclick="showPage('account',this)">My Account</button>
-  </aside>
-
-  <main>
-   <section id="home" class="page active">
-    <h1>Dashboard</h1>
-    <p class="muted">Welcome to the No Limit Roleplay Network.</p>
-    <div class="grid">
-     <div class="card"><div class="muted">Your username</div><div class="stat" id="statName">Member</div></div>
-     <div class="card"><div class="muted">Your role</div><div class="stat" id="statRole">Member</div></div>
-     <div class="card"><div class="muted">Account status</div><div class="stat">Active</div></div>
-    </div>
-    <div class="card">
-     <h2>Community Updates</h2>
-     <div id="homeAnnouncements" class="muted">Loading announcements...</div>
-    </div>
-    <div class="card">
-     <h2>Quick Links</h2>
-     <div class="row">
-      <button onclick="showPage('community')">Community Chat</button>
-      <button class="secondary" onclick="showPage('applications')">Applications</button>
-      <button class="secondary" onclick="showPage('reports')">Submit Report</button>
-     </div>
-    </div>
-   </section>
-
-   <section id="members" class="page">
-    <h1>Members</h1>
-    <p class="muted">NLRP Network member directory.</p>
-    <div class="card"><input id="memberSearch" placeholder="Search members..." oninput="filterMembers()"><div id="memberList">Loading members...</div></div>
-   </section>
-
-   <section id="community" class="page">
-    <h1>Community Chat</h1>
-    <p class="muted">Talk with the NLRP community.</p>
-    <div class="card">
-     <div id="chatMessages">Loading messages...</div>
-     <textarea id="chatInput" placeholder="Write a message..."></textarea>
-     <button onclick="sendMessage('community')">Send Message</button>
-     <button class="secondary" onclick="loadMessages('community')">Refresh</button>
-    </div>
-   </section>
-
-   <section id="staffchat" class="page">
-    <h1>Staff Chat</h1>
-    <p class="muted">Restricted staff communication.</p>
-    <div class="card">
-     <div id="staffMessages">Loading staff messages...</div>
-     <textarea id="staffInput" placeholder="Write a staff message..."></textarea>
-     <button onclick="sendMessage('staff')">Send Message</button>
-     <button class="secondary" onclick="loadMessages('staff')">Refresh</button>
-    </div>
-   </section>
-
-   <section id="announcements" class="page">
-    <h1>Announcements</h1>
-    <div class="card">
-     <div id="announcementList">Loading announcements...</div>
-    </div>
-    <div class="card" id="announcementCreate">
-     <h2>Post Announcement</h2>
-     <input id="announcementTitle" placeholder="Announcement title">
-     <textarea id="announcementBody" placeholder="Announcement details"></textarea>
-     <button onclick="postAnnouncement()">Publish</button>
-    </div>
-   </section>
-
-   <section id="applications" class="page">
-    <h1>Applications</h1>
-    <p class="muted">Submit an application to join a department or team.</p>
-    <div class="card">
-     <select id="applicationType">
-      <option value="PS5">PS5 Staff</option>
-      <option value="PS4">PS4 Staff</option>
-      <option value="ECO">ECO Department</option>
-      <option value="TRAINING">Training Team</option>
-      <option value="SAHP">SAHP</option>
-      <option value="BSCO">BSCO</option>
-      <option value="Civilian">Civilian</option>
-     </select>
-     <textarea id="applicationBody" placeholder="Write your application here..."></textarea>
-     <button onclick="submitApplication()">Submit Application</button>
-    </div>
-   </section>
-
-   <section id="civilian" class="page">
-    <h1>Civilian Training</h1>
-    <p class="muted">Choose your civilian level and submit your training request.</p>
-    <div class="card">
-     <select id="civLevel">
-      <option>JR Civilian</option>
-      <option>Basic Civilian</option>
-      <option>Advanced Civilian</option>
-      <option>Elite Civilian</option>
-     </select>
-     <textarea id="civAnswers" placeholder="Tell the training team why you are ready for this level."></textarea>
-     <button onclick="submitCiv()">Submit for Review</button>
-    </div>
-   </section>
-
-   <section id="reports" class="page">
-    <h1>Reports</h1>
-    <p class="muted">Submit a community or staff report.</p>
-    <div class="card">
-     <input id="reportSubject" placeholder="Report subject">
-     <select id="reportType">
-      <option>Community Report</option>
-      <option>Staff Report</option>
-      <option>Player Report</option>
-      <option>Other</option>
-     </select>
-     <textarea id="reportBody" placeholder="Explain what happened..."></textarea>
-     <button onclick="submitReport()">Submit Report</button>
-    </div>
-   </section>
-
-   <section id="departments" class="page">
-    <h1>Departments</h1>
-    <p class="muted">NLRP department directory.</p>
-    <div class="grid">
-     <div class="card"><h2>PS5</h2><p class="muted">PlayStation 5 operations and staff.</p></div>
-     <div class="card"><h2>PS4</h2><p class="muted">PlayStation 4 operations and staff.</p></div>
-     <div class="card"><h2>ECO</h2><p class="muted">Economy department.</p></div>
-     <div class="card"><h2>TRAINING</h2><p class="muted">Training and certification.</p></div>
-     <div class="card"><h2>SAHP</h2><p class="muted">San Andreas Highway Patrol.</p></div>
-     <div class="card"><h2>BSCO</h2><p class="muted">Blaine County Sheriff's Office.</p></div>
-    </div>
-   </section>
-
-   <section id="owner" class="page">
-    <h1>Owner Controls</h1>
-    <p class="muted">Restricted account management.</p>
-    <div class="card">
-     <h2>Assign Member Role</h2>
-     <input id="roleUsername" placeholder="Exact member username">
-     <input id="newRole" placeholder="New role name">
-     <input id="newRoleLevel" type="number" placeholder="Role level">
-     <button onclick="assignRole()">Update Member Role</button>
-    </div>
-    <div class="card">
-     <h2>Member Lookup</h2>
-     <input id="ownerLookup" placeholder="Username">
-     <button onclick="lookupMember()">Search</button>
-     <div id="ownerResult"></div>
-    </div>
-   </section>
-
-   <section id="account" class="page">
-    <h1>My Account</h1>
-    <div class="card">
-     <p><span class="muted">Username:</span> <b id="accountName"></b></p>
-     <p><span class="muted">Role:</span> <b id="accountRole"></b></p>
-     <p><span class="muted">Email:</span> <b id="accountEmail"></b></p>
-     <p><span class="muted">User ID:</span> <span class="small" id="accountId"></span></p>
-    </div>
-   </section>
-  </main>
- </div>
+ <main class="main">
+  <header class="topbar">
+   <div class="row" style="flex:initial">
+    <button class="secondary mobileMenu" onclick="toggleSidebar()">☰</button>
+    <div><strong id="topTitle">Dashboard</strong><br><small>NLRP Network 1.112</small></div>
+   </div>
+   <div class="row" style="flex:initial">
+    <button class="secondary" onclick="navigate('notifications')">Notifications</button>
+    <span id="topUser" class="muted"></span>
+   </div>
+  </header>
+  <section class="content" id="pageContent">
+   <div class="banner"><h1>Welcome to NLRP Network</h1><p>Loading your network dashboard...</p></div>
+  </section>
+ </main>
 </div>
-
-<div id="notice"></div>
+<div id="toast"></div>
 
 <script>
-const SUPABASE_URL = "https://hgmdkbdayixyfanmolud.supabase.co";
-const SUPABASE_KEY = "sb_publishable_TarLPtxFufgXTy_aY50HFw_wfRv0zMA";
+const SUPABASE_URL="https://hgmdkbdayixyfanmolud.supabase.co";
+const SUPABASE_KEY="sb_publishable_TarLPtxFufgXTy_aY50HFw_wfRv0zMA";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let session=null,user=null,profile=null,authMode="login",currentPage="dashboard";
+let currentChat="community",currentDepartment=null,currentMembership=null;
+let departments=[],myMemberships=[],chatRefresh=null;
 
-let currentUser = null;
-let profile = null;
-let members = [];
-
-function notice(message){
- const n=document.getElementById("notice");
- n.textContent=message;
- n.style.display="block";
- setTimeout(()=>n.style.display="none",4500);
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isOwner=()=>Number(profile?.role_level||0)>=1000||String(profile?.role||"").toLowerCase()==="network owner";
+const isStaff=()=>Number(profile?.role_level||0)>=20||isOwner();
+const roleName=()=>profile?.role||"Member";
+const displayName=()=>profile?.display_name||profile?.username||user?.email||"Member";
+function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function setMessage(id,message,type="notice"){const el=$(id);if(el)el.innerHTML=message?`<div class="${type}">${esc(message)}</div>`:""}
+function setAuthMode(mode){
+ authMode=mode;
+ $("signupFields").style.display=mode==="signup"?"block":"none";
+ $("authSubmit").textContent=mode==="signup"?"Create account":"Sign in";
+ $("loginTab").className=mode==="login"?"primary":"secondary";
+ $("signupTab").className=mode==="signup"?"primary":"secondary";
+ $("authMessage").innerHTML="";
 }
-
-function errorText(error){
- return error?.message || String(error || "Unknown error");
+async function submitAuth(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password)return setMessage("authMessage","Enter your email and password.","error");
+ $("authSubmit").disabled=true;
+ try{
+  if(authMode==="signup"){
+   const username=$("authUsername").value.trim(),name=$("authDisplay").value.trim()||username;
+   if(!username)return setMessage("authMessage","Enter a username.","error");
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error)throw error;
+   if(data.user){
+    const {error:profileError}=await db.from("nlrp_members").upsert({
+     user_id:data.user.id,username,display_name:name,role:"Member",role_level:0
+    },{onConflict:"user_id"});
+    if(profileError)throw profileError;
+   }
+   if(!data.session){
+    setMessage("authMessage","Account created. Check your email to confirm your account before signing in.","success");
+   }else{toast("Account created");}
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+ }catch(e){setMessage("authMessage",e.message||"Authentication failed.","error")}
+ finally{$("authSubmit").disabled=false}
 }
-
-function showAuthError(message){
- document.getElementById("authError").textContent=message;
-}
-
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email || !password) return showAuthError("Enter your email and password.");
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error) return showAuthError(error.message);
- await startApp();
-}
-
-async function signup(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const username=document.getElementById("username").value.trim();
- if(!email || !password || !username) return showAuthError("Enter your email, password and username.");
- if(password.length<8) return showAuthError("Password must be at least 8 characters.");
- const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{data:{username}}
- });
- if(error) return showAuthError(error.message);
- if(!data.session){
-  showAuthError("Account created. Check your email to confirm your account, then sign in.");
-  return;
- }
- await startApp();
-}
-
-async function logout(){
- await db.auth.signOut();
- currentUser=null;
- profile=null;
- document.getElementById("app").style.display="none";
- document.getElementById("authScreen").style.display="grid";
-}
-
+async function logout(){await db.auth.signOut();session=null;user=null;profile=null;showAuth()}
+function showAuth(){$("app").style.display="none";$("authScreen").style.display="grid"}
 async function loadProfile(){
- const {data,error}=await db.from("nlrp_members")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
- if(error) throw new Error("Could not load NLRP profile: "+error.message);
-
- if(data){
-  profile=data;
-  return;
- }
-
- const username=currentUser.user_metadata?.username ||
-  currentUser.email.split("@")[0];
-
- const {data:created,error:createError}=await db.from("nlrp_members")
-  .insert({
-   user_id:currentUser.id,
-   username:username,
-   display_name:username,
-   role:"Member",
-   role_level:0
-  })
-  .select()
-  .single();
-
- if(createError) throw new Error("Profile creation failed: "+createError.message);
+ const {data,error}=await db.from("nlrp_members").select("*").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;
+ if(data){profile=data;return}
+ const fallback={
+  user_id:user.id,username:(user.email||"member").split("@")[0],
+  display_name:(user.email||"Member").split("@")[0],role:"Member",role_level:0
+ };
+ const {data:created,error:createError}=await db.from("nlrp_members").insert(fallback).select("*").single();
+ if(createError)throw createError;
  profile=created;
 }
-
 async function startApp(){
- const {data}=await db.auth.getSession();
- if(!data.session) return;
- currentUser=data.session.user;
-
+ if(!session)return showAuth();
+ user=session.user;
  try{
   await loadProfile();
-  document.getElementById("authScreen").style.display="none";
-  document.getElementById("app").style.display="block";
-  updateProfileUI();
-  loadMembers();
-  loadAnnouncements();
-  loadMessages("community");
- }catch(error){
-  document.getElementById("authScreen").style.display="grid";
-  showAuthError(errorText(error));
- }
+  $("authScreen").style.display="none";$("app").style.display="block";
+  $("sideUser").textContent=displayName();$("sideRole").textContent=roleName();
+  $("topUser").textContent=displayName();
+  $("ownerNav").style.display=isOwner()?"block":"none";
+  $("ownerNavLabel").style.display=isOwner()?"block":"none";
+  await loadDepartments();
+  await navigate("dashboard");
+ }catch(e){toast("Could not load profile: "+e.message);showAuth()}
 }
-
-function updateProfileUI(){
- const name=profile.display_name || profile.username || "Member";
- const role=profile.role || "Member";
- document.getElementById("headerUser").textContent=name;
- document.getElementById("statName").textContent=name;
- document.getElementById("statRole").textContent=role;
- document.getElementById("accountName").textContent=name;
- document.getElementById("accountRole").textContent=role;
- document.getElementById("accountEmail").textContent=currentUser.email;
- document.getElementById("accountId").textContent=currentUser.id;
-
- const level=Number(profile.role_level || 0);
- const isStaff=level>=20 || ["staff","trainer","owner","network owner","admin"].includes(String(role).toLowerCase());
- const isOwner=level>=1000 || String(role).toLowerCase()==="network owner";
-
- document.querySelectorAll('[onclick*="staffchat"],[onclick*="owner"]').forEach(button=>{
-  if(button.textContent.includes("Staff Chat")) button.classList.toggle("hidden",!isStaff);
-  if(button.textContent.includes("Owner Controls")) button.classList.toggle("hidden",!isOwner);
- });
-
- document.getElementById("announcementCreate").classList.toggle("hidden",!isStaff);
+async function loadDepartments(){
+ const {data,error}=await db.from("nlrp_v112_departments").select("*").order("name");
+ if(error){departments=[];console.error(error);return}
+ departments=data||[];
+ const result=await db.from("nlrp_v112_department_memberships").select("*").eq("user_id",user.id);
+ myMemberships=result.data||[];
 }
-
-function showPage(id,button){
- const level=Number(profile?.role_level || 0);
- const role=String(profile?.role || "").toLowerCase();
- const isStaff=level>=20 || ["staff","trainer","owner","network owner","admin"].includes(role);
- const isOwner=level>=1000 || role==="network owner";
-
- if(id==="staffchat" && !isStaff) return notice("Staff access required.");
- if(id==="owner" && !isOwner) return notice("Owner access required.");
-
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
- if(button) button.classList.add("active");
-
- if(id==="community") loadMessages("community");
- if(id==="staffchat") loadMessages("staff");
- if(id==="members") loadMembers();
- if(id==="announcements") loadAnnouncements();
+function toggleSidebar(){$("sidebar").classList.toggle("open")}
+function setPageTitle(title){$("topTitle").textContent=title}
+function heading(title,desc=""){return `<h1 class="pageTitle">${esc(title)}</h1><div class="pageDesc">${esc(desc)}</div>`}
+function card(title,body,actions=""){return `<div class="card"><h3>${title}</h3>${body}${actions?`<div class="cardAction">${actions}</div>`:""}</div>`}
+function statusPill(status){let s=String(status||"Pending");return `<span class="pill ${esc(s.toLowerCase())}">${esc(s)}</span>`}
+function empty(text){return `<div class="card muted">${esc(text)}</div>`}
+function safeDate(value){if(!value)return "Not available";let d=new Date(value);return isNaN(d)?"Not available":d.toLocaleString()}
+function formField(label,id,placeholder="",type="text"){return `<label>${esc(label)}</label><input id="${id}" type="${type}" placeholder="${esc(placeholder)}">`}
+function formArea(label,id,placeholder=""){return `<label>${esc(label)}</label><textarea id="${id}" placeholder="${esc(placeholder)}"></textarea>`}
+function selectField(label,id,options){return `<label>${esc(label)}</label><select id="${id}">${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>`}
+function navigate(page){
+ currentPage=page;
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("sidebar").classList.remove("open");
+ const titles={dashboard:"Dashboard",members:"Members",announcements:"Announcements",events:"Events",suggestions:"Suggestions",departments:"Departments",applications:"Applications",promotions:"CIV Promotions",community:"Community Chat",staffchat:"Staff Chat",tickets:"Support Tickets",reports:"Reports",profile:"My Profile",notifications:"Notifications",owner:"Owner Controls"};
+ setPageTitle(titles[page]||"NLRP Network");
+ $("pageContent").innerHTML=`<div class="card">Loading...</div>`;
+ const renderers={dashboard:renderDashboard,members:renderMembers,announcements:renderAnnouncements,events:renderEvents,suggestions:renderSuggestions,departments:renderDepartments,applications:renderApplications,promotions:renderPromotions,community:()=>renderChat("community"),staffchat:()=>renderChat("staff"),tickets:renderTickets,reports:renderReports,profile:renderProfile,notifications:renderNotifications,owner:renderOwner};
+ if(!renderers[page])return;
+ Promise.resolve(renderers[page]()).catch(e=>{$("pageContent").innerHTML=heading(titles[page]||"Error")+`<div class="error">${esc(e.message||"Something went wrong.")}</div>`});
 }
-
-async function loadMembers(){
- const box=document.getElementById("memberList");
- box.textContent="Loading members...";
- const {data,error}=await db.from("nlrp_members").select("*").limit(100);
- if(error){box.textContent="Could not load members: "+error.message;return;}
- members=data || [];
- renderMembers(members);
+async function renderDashboard(){
+ const [{count:members},{count:apps},{count:events},{count:tickets}]=await Promise.all([
+  db.from("nlrp_members").select("*",{count:"exact",head:true}),
+  db.from("nlrp_v112_department_applications").select("*",{count:"exact",head:true}).eq("user_id",user.id),
+  db.from("nlrp_v112_events").select("*",{count:"exact",head:true}),
+  db.from("nlrp_v112_tickets").select("*",{count:"exact",head:true}).eq("user_id",user.id)
+ ]);
+ $("pageContent").innerHTML=`
+  <div class="banner"><h1>Welcome back, ${esc(displayName())}</h1><p>Your NLRP Network hub. Access departments, applications, support and community tools.</p></div>
+  <div class="grid">
+   ${card("Network Members",`<div class="stat">${members??"—"}</div><div class="statLabel">Registered profiles</div>`)}
+   ${card("Your Applications",`<div class="stat">${apps??0}</div><div class="statLabel">Department applications</div>`)}
+   ${card("Network Events",`<div class="stat">${events??0}</div><div class="statLabel">Published events</div>`)}
+  </div>
+  <div style="height:17px"></div>
+  <div class="grid two">
+   ${card("Department directory","Explore departments and submit an application.",`<button class="primary" onclick="navigate('departments')">Explore departments</button>`)}
+   ${card("CIV promotion center","Request a review for your next civilian rank.",`<button class="primary" onclick="navigate('promotions')">Promotion center</button>`)}
+   ${card("Community chat","Talk with other NLRP members.",`<button class="primary" onclick="openChat('community')">Open chat</button>`)}
+   ${card("Support center",`You have ${tickets??0} support tickets.`, `<button class="primary" onclick="navigate('tickets')">View support</button>`)}
+  </div>
+  <div style="height:18px"></div><div id="dashboardAnnouncements"></div>`;
+ const {data}=await db.from("nlrp_v112_events").select("*").order("created_at",{ascending:false}).limit(4);
+ $("dashboardAnnouncements").innerHTML=`<h2>Latest events</h2>${data?.length?`<div class="list">${data.map(e=>`<div class="listItem"><strong>${esc(e.title||"Event")}</strong><small>${esc(e.description||"")} · ${safeDate(e.starts_at)}</small></div>`).join("")}</div>`:empty("No events have been posted yet.")}`;
 }
-
-function renderMembers(list){
- const box=document.getElementById("memberList");
- box.innerHTML="";
- if(!list.length){box.textContent="No members found.";return;}
- list.forEach(m=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const name=m.display_name || m.username || "Member";
-  const role=m.role || "Member";
-  const title=document.createElement("b");
-  title.textContent=name;
-  const tag=document.createElement("span");
-  tag.className="tag";
-  tag.textContent=role;
-  div.append(title," ",tag);
-  box.appendChild(div);
- });
+async function renderMembers(){
+ const {data,error}=await db.from("nlrp_members").select("user_id,username,display_name,role,role_level").order("display_name").limit(150);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Member directory","Browse registered NLRP Network members.")+
+ `<input id="memberSearch" placeholder="Search members..." oninput="filterMembers()">`+
+ `<div class="list" id="memberList">${(data||[]).map(m=>`<div class="listItem memberEntry"><strong>${esc(m.display_name||m.username||"Member")}</strong><small>@${esc(m.username||"member")} · ${esc(m.role||"Member")}</small></div>`).join("")||"No members found."}</div>`;
 }
-
-function filterMembers(){
- const q=document.getElementById("memberSearch").value.toLowerCase();
- renderMembers(members.filter(m=>
-  String(m.username||"").toLowerCase().includes(q) ||
-  String(m.display_name||"").toLowerCase().includes(q) ||
-  String(m.role||"").toLowerCase().includes(q)
- ));
+function filterMembers(){let q=$("memberSearch").value.toLowerCase();document.querySelectorAll(".memberEntry").forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?"":"none")}
+async function renderAnnouncements(){
+ const {data,error}=await db.from("nlrp_announcements").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Announcements","Official network updates.")+
+ (isStaff()?`<div class="card"><h3>Publish announcement</h3>${formField("Title","annTitle","Announcement title")}${formArea("Message","annBody","Write your announcement...")}<button class="primary" onclick="publishAnnouncement()">Publish</button></div><br>`:"")+
+ (data?.length?`<div class="list">${data.map(a=>`<div class="listItem"><strong>${esc(a.title||"Announcement")}</strong><p>${esc(a.content||a.body||"")}</p><small>${safeDate(a.created_at)}</small></div>`).join("")}</div>`:empty("No announcements yet."));
 }
-
-async function loadMessages(channel){
- const box=document.getElementById(channel==="staff"?"staffMessages":"chatMessages");
- box.textContent="Loading messages...";
- const {data,error}=await db.from("nlrp_messages")
-  .select("*")
-  .eq("channel",channel)
-  .order("created_at",{ascending:true})
-  .limit(100);
-
- if(error){box.textContent="Could not load messages: "+error.message;return;}
- box.innerHTML="";
- (data||[]).forEach(m=>{
-  const div=document.createElement("div");
-  div.className="chatmsg";
-  const name=document.createElement("b");
-  name.textContent=(m.sender_name || "Member")+": ";
-  const content=document.createElement("span");
-  content.textContent=m.content || "";
-  const date=document.createElement("div");
-  date.className="small";
-  date.textContent=m.created_at?new Date(m.created_at).toLocaleString():"";
-  div.append(name,content,date);
-  box.appendChild(div);
- });
- box.scrollTop=box.scrollHeight;
+async function publishAnnouncement(){
+ const title=$("annTitle").value.trim(),content=$("annBody").value.trim();
+ if(!title||!content)return toast("Fill out both fields.");
+ const {error}=await db.from("nlrp_announcements").insert({title,content,author_id:user.id});
+ if(error)return toast(error.message);
+ toast("Announcement published.");navigate("announcements");
 }
-
-async function sendMessage(channel){
- const input=document.getElementById(channel==="staff"?"staffInput":"chatInput");
- const content=input.value.trim();
- if(!content) return;
- if(channel==="staff" && Number(profile.role_level||0)<20) return notice("Staff access required.");
-
- const {error}=await db.from("nlrp_messages").insert({
-  sender_id:currentUser.id,
-  sender_name:profile.display_name || profile.username,
-  channel,
-  content
- });
- if(error) return notice("Message failed: "+error.message);
- input.value="";
- loadMessages(channel);
+async function renderEvents(){
+ const {data,error}=await db.from("nlrp_v112_events").select("*").order("starts_at",{ascending:true}).limit(80);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Network events","Upcoming events and community activities.")+
+ (isStaff()?`<div class="card"><h3>Create event</h3>${formField("Event title","eventTitle","Title")}${formArea("Description","eventDesc","Details")}${formField("Start date and time","eventDate","","datetime-local")}<button class="primary" onclick="createEvent()">Create event</button></div><br>`:"")+
+ (data?.length?`<div class="list">${data.map(e=>`<div class="listItem"><strong>${esc(e.title)}</strong><p>${esc(e.description||"")}</p><small>${safeDate(e.starts_at)}</small></div>`).join("")}</div>`:empty("No events scheduled."));
 }
-
-async function loadAnnouncements(){
- const box=document.getElementById("announcementList");
- const home=document.getElementById("homeAnnouncements");
- box.textContent="Loading...";
- const {data,error}=await db.from("nlrp_announcements")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(30);
-
- if(error){
-  box.textContent="Could not load announcements: "+error.message;
-  home.textContent="Announcements unavailable.";
-  return;
- }
- box.innerHTML="";
- home.innerHTML="";
- if(!data?.length){
-  box.textContent="No announcements yet.";
-  home.textContent="No new announcements.";
-  return;
- }
- data.forEach(a=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const h=document.createElement("b");
-  h.textContent=a.title || "Announcement";
-  const p=document.createElement("p");
-  p.textContent=a.content || a.body || "";
-  const d=document.createElement("div");
-  d.className="small";
-  d.textContent=a.created_at?new Date(a.created_at).toLocaleString():"";
-  div.append(h,p,d);
-  box.appendChild(div);
-  home.appendChild(div.cloneNode(true));
- });
+async function createEvent(){
+ const title=$("eventTitle").value.trim(),description=$("eventDesc").value.trim(),starts_at=$("eventDate").value;
+ if(!title||!starts_at)return toast("Add an event title and date.");
+ const {error}=await db.from("nlrp_v112_events").insert({title,description,starts_at,created_by:user.id});
+ if(error)return toast(error.message);
+ toast("Event created.");navigate("events");
 }
-
-async function postAnnouncement(){
- const title=document.getElementById("announcementTitle").value.trim();
- const content=document.getElementById("announcementBody").value.trim();
- if(!title || !content) return notice("Enter a title and announcement.");
- const {error}=await db.from("nlrp_announcements").insert({
-  title,content,
-  author_id:currentUser.id
- });
- if(error) return notice("Could not publish: "+error.message);
- document.getElementById("announcementTitle").value="";
- document.getElementById("announcementBody").value="";
- notice("Announcement published.");
- loadAnnouncements();
+async function renderSuggestions(){
+ const {data,error}=await db.from("nlrp_v112_suggestions").select("*").order("created_at",{ascending:false}).limit(60);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Suggestions","Share ideas to improve the NLRP community.")+
+ `<div class="card"><h3>Submit a suggestion</h3>${formField("Title","suggestTitle","Your idea")}${formArea("Details","suggestDetails","Explain your suggestion...")}<button class="primary" onclick="submitSuggestion()">Submit suggestion</button></div><br>`+
+ (data?.length?`<div class="list">${data.map(s=>`<div class="listItem"><strong>${esc(s.title)}</strong><p>${esc(s.details||"")}</p><small>${statusPill(s.status)} · ${safeDate(s.created_at)}</small></div>`).join("")}</div>`:empty("No suggestions yet."));
 }
-
-async function submitApplication(){
- const application_type=document.getElementById("applicationType").value;
- const body=document.getElementById("applicationBody").value.trim();
- if(!body) return notice("Write your application first.");
- const {error}=await db.from("nlrp_civ_submissions").insert({
-  user_id:currentUser.id,
-  username:profile.username,
-  application_type,
-  body,
-  status:"Pending"
- });
- if(error) return notice("Application failed: "+error.message);
- document.getElementById("applicationBody").value="";
- notice("Application submitted.");
+async function submitSuggestion(){
+ const title=$("suggestTitle").value.trim(),details=$("suggestDetails").value.trim();
+ if(!title||!details)return toast("Complete both fields.");
+ const {error}=await db.from("nlrp_v112_suggestions").insert({user_id:user.id,title,details,status:"Pending"});
+ if(error)return toast(error.message);
+ toast("Suggestion submitted.");navigate("suggestions");
 }
-
-async function submitCiv(){
- const level=document.getElementById("civLevel").value;
- const answers=document.getElementById("civAnswers").value.trim();
- if(!answers) return notice("Complete the training response first.");
- const {error}=await db.from("nlrp_civ_submissions").insert({
-  user_id:currentUser.id,
-  username:profile.username,
-  application_type:level,
-  body:answers,
-  status:"Pending"
- });
- if(error) return notice("Submission failed: "+error.message);
- document.getElementById("civAnswers").value="";
- notice("Training submitted for review.");
+function departmentName(code){return departments.find(d=>d.code===code)?.name||code}
+async function renderDepartments(){
+ const cards=departments.map(d=>{
+  const membership=myMemberships.find(m=>m.department_code===d.code&&String(m.status).toLowerCase()==="active");
+  return `<div class="card"><div class="row"><h3>${esc(d.name||d.code)}</h3><span class="pill">${esc(d.code)}</span></div><p>${esc(d.description||"NLRP department portal and operations.")}</p><div class="cardAction"><button class="primary" onclick="openDepartment('${esc(d.code)}')">${membership?"Open portal":"View department"}</button></div></div>`;
+ }).join("");
+ $("pageContent").innerHTML=heading("Department directory","Explore NLRP departments and access their portals.")+
+ `<div class="notice">Department membership is reviewed by authorized department leadership. Private portal access requires approved membership.</div>`+
+ `<div class="grid">${cards||empty("Departments could not be loaded. Try refreshing.")}</div>`;
 }
-
+async function openDepartment(code){
+ currentDepartment=code;
+ const {data:membership}=await db.from("nlrp_v112_department_memberships").select("*").eq("user_id",user.id).eq("department_code",code).eq("status","Active").maybeSingle();
+ currentMembership=membership;
+ const isManager=await canManage(code);
+ const {data:applications}=isManager?await db.from("nlrp_v112_department_applications").select("*").eq("department_code",code).order("created_at",{ascending:false}).limit(60):{data:[]};
+ const {data:roster}=membership||isManager?await db.from("nlrp_v112_department_memberships").select("*").eq("department_code",code).eq("status","Active").limit(100):{data:[]};
+ $("pageContent").innerHTML=heading(departmentName(code)+" Portal","Department information and member services.")+
+ `<div class="banner"><h1>${esc(departmentName(code))}</h1><p>NLRP Department Operations Portal</p></div>`+
+ (!membership&&!isManager?`<div class="card"><h3>Join ${esc(departmentName(code))}</h3><p>You do not currently have approved membership in this department. You can submit an application for leadership review.</p>${formArea("Why do you want to join?","deptReason","Tell the department why you want to join...")}<button class="primary" onclick="applyDepartment('${esc(code)}')">Submit application</button></div>`:
+ `<div class="grid two">
+ ${card("Your department access",`<p>Membership: ${membership?"Active":"Command access"}</p><p>Department role: ${esc(membership?.department_role||"Command staff")}</p>`)}
+ ${card("Promotion request","Request a department rank review.",`<button class="primary" onclick="departmentPromotion('${esc(code)}')">Request promotion</button>`)}
+ ${card("Department chat","Department members can communicate here.",`<button class="primary" onclick="openDepartmentChat('${esc(code)}')">Open department chat</button>`)}
+ ${card("Leave request","Submit a leave of absence request.",`<button class="secondary" onclick="departmentLeave('${esc(code)}')">Request leave</button>`)}
+ </div>
+ <br><div class="card"><h3>Department roster</h3>${roster?.length?`<div class="list">${roster.map(m=>`<div class="listItem"><strong>${esc(m.department_role||"Member")}</strong><small>${esc(m.rank||"Rank not listed")} · ${statusPill(m.status)}</small></div>`).join("")}</div>`:"No roster entries available."}</div>`) +
+ (isManager?`<br><div class="card"><h3>Department applications</h3>${applications?.length?`<div class="list">${applications.map(a=>`<div class="listItem"><strong>Application ${esc(a.id)}</strong><p>${esc(JSON.stringify(a.answers||{}))}</p><small>${statusPill(a.status)}</small><div class="cardAction"><button class="primary" onclick="reviewApplication('${esc(a.id)}','Approved')">Approve</button><button class="danger" onclick="reviewApplication('${esc(a.id)}','Denied')">Deny</button></div></div>`).join("")}</div>`:"No applications waiting."}</div>`:"")+
+ `<br><button class="secondary" onclick="navigate('departments')">Back to departments</button>`;
+}
+async function canManage(code){
+ const {data,error}=await db.rpc("nlrp_v112_can_manage_department",{department_code_input:code});
+ if(error){console.warn("Department permission check:",error.message);return isOwner()}
+ return !!data||isOwner();
+}
+async function applyDepartment(code){
+ const reason=$("deptReason").value.trim();
+ if(!reason)return toast("Write a reason before applying.");
+ const {error}=await db.from("nlrp_v112_department_applications").insert({user_id:user.id,department_code:code,answers:{reason},status:"Pending"});
+ if(error)return toast(error.message);
+ toast("Application submitted.");navigate("applications");
+}
+async function reviewApplication(id,status){
+ if(!currentDepartment||!(await canManage(currentDepartment)))return toast("You do not have permission to review this.");
+ const {error}=await db.from("nlrp_v112_department_applications").update({status,reviewer_id:user.id}).eq("id",id);
+ if(error)return toast(error.message);
+ toast("Application status updated. Membership must be provisioned by an authorized owner.");
+ openDepartment(currentDepartment);
+}
+async function departmentPromotion(code){
+ const current=prompt("What is your current department rank?");
+ if(!current)return;
+ const requested=prompt("What rank are you requesting?");
+ if(!requested)return;
+ const reason=prompt("Why should this promotion be approved?");
+ if(!reason)return;
+ const {error}=await db.from("nlrp_v112_promotion_requests").insert({user_id:user.id,department_code:code,current_rank:current,requested_rank:requested,reason,status:"Pending"});
+ if(error)return toast(error.message);
+ toast("Promotion request submitted.");
+}
+async function departmentLeave(code){
+ const start=prompt("Leave start date (YYYY-MM-DD)");
+ if(!start)return;
+ const end=prompt("Leave end date (YYYY-MM-DD)");
+ if(!end)return;
+ const reason=prompt("Reason for leave");
+ if(!reason)return;
+ const {error}=await db.from("nlrp_v112_leave_requests").insert({user_id:user.id,department_code:code,start_date:start,end_date:end,reason,status:"Pending"});
+ if(error)return toast(error.message);
+ toast("Leave request submitted.");
+}
+async function renderApplications(){
+ const {data,error}=await db.from("nlrp_v112_department_applications").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("My applications","Track your department application status.")+
+ `<div class="list">${data?.length?data.map(a=>`<div class="listItem"><strong>${esc(departmentName(a.department_code))}</strong><p>${esc(a.answers?.reason||"Application submitted")}</p><small>${statusPill(a.status)} · ${safeDate(a.created_at)}</small></div>`).join(""):empty("You have not submitted any department applications.")}</div>`;
+}
+async function renderPromotions(){
+ const {data,error}=await db.from("nlrp_v112_promotion_requests").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("CIV promotion center","Submit and track civilian rank promotion requests.")+
+ `<div class="card"><h3>Request a CIV promotion</h3>${selectField("Current CIV rank","civCurrent",["JR","Basic","Advanced","Elite"].map(x=>({value:x,label:x})))}${selectField("Requested CIV rank","civRequested",["Basic","Advanced","Elite"].map(x=>({value:x,label:x})))}${formArea("Reason for promotion","civReason","Explain your activity and why you are ready for the next rank.")}<button class="primary" onclick="submitCivPromotion()">Submit promotion request</button></div><br>`+
+ `<h3>Your promotion history</h3><div class="list">${data?.length?data.map(p=>`<div class="listItem"><strong>${esc(p.current_rank)} → ${esc(p.requested_rank)}</strong><p>${esc(p.reason||"")}</p><small>${statusPill(p.status)} · ${safeDate(p.created_at)}</small>${p.reviewer_note?`<p>Reviewer note: ${esc(p.reviewer_note)}</p>`:""}</div>`).join(""):empty("No promotion requests yet.")}</div>`;
+}
+async function submitCivPromotion(){
+ const current_rank=$("civCurrent").value,requested_rank=$("civRequested").value,reason=$("civReason").value.trim();
+ if(current_rank===requested_rank)return toast("Choose a different requested rank.");
+ if(!reason)return toast("Add a reason for your request.");
+ const {error}=await db.from("nlrp_v112_promotion_requests").insert({user_id:user.id,department_code:"CIV",current_rank,requested_rank,reason,status:"Pending"});
+ if(error)return toast(error.message);
+ toast("CIV promotion request submitted.");navigate("promotions");
+}
+async function renderChat(channel){
+ currentChat=channel;
+ if(channel==="staff"&&!isStaff()){$("pageContent").innerHTML=heading("Staff chat")+`<div class="error">Staff access required.</div>`;return}
+ const {data,error}=await db.from("nlrp_v112_messages").select("*").eq("channel",channel).order("created_at",{ascending:true}).limit(150);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading(channel==="staff"?"Staff chat":"Community chat","Messages are subject to NLRP community rules.")+
+ `<div class="messageBox" id="messageBox">${data?.map(m=>`<div class="message ${m.sender_id===user.id?"mine":""}"><small>${m.sender_id===user.id?"You":"Member"} · ${safeDate(m.created_at)}</small>${esc(m.content)}</div>`).join("")||'<div class="muted">No messages yet. Start the conversation.</div>'}</div>`+
+ `<div class="row"><input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" style="flex:initial" onclick="sendChat()">Send</button></div>`;
+ $("messageBox").scrollTop=$("messageBox").scrollHeight;
+}
+async function sendChat(){
+ const content=$("chatInput")?.value.trim();if(!content)return;
+ if(currentChat==="staff"&&!isStaff())return toast("Staff access required.");
+ const {error}=await db.from("nlrp_v112_messages").insert({sender_id:user.id,channel:currentChat,content});
+ if(error)return toast(error.message);
+ renderChat(currentChat);
+}
+function openChat(channel){navigate(channel==="staff"?"staffchat":"community")}
+async function openDepartmentChat(code){
+ currentChat="department";currentDepartment=code;
+ const {data,error}=await db.from("nlrp_v112_messages").select("*").eq("channel","department").eq("department_code",code).order("created_at",{ascending:true}).limit(150);
+ if(error)return toast(error.message);
+ $("pageContent").innerHTML=heading(departmentName(code)+" Chat","Private department communication.")+
+ `<div class="messageBox" id="messageBox">${data?.map(m=>`<div class="message ${m.sender_id===user.id?"mine":""}"><small>${m.sender_id===user.id?"You":"Member"} · ${safeDate(m.created_at)}</small>${esc(m.content)}</div>`).join("")||"No messages yet."}</div>`+
+ `<div class="row"><input id="chatInput" placeholder="Write a department message..." onkeydown="if(event.key==='Enter')sendDepartmentChat('${esc(code)}')"><button class="primary" style="flex:initial" onclick="sendDepartmentChat('${esc(code)}')">Send</button></div>`;
+ $("messageBox").scrollTop=$("messageBox").scrollHeight;
+}
+async function sendDepartmentChat(code){
+ const content=$("chatInput").value.trim();if(!content)return;
+ const {error}=await db.from("nlrp_v112_messages").insert({sender_id:user.id,channel:"department",department_code:code,content});
+ if(error)return toast(error.message);
+ openDepartmentChat(code);
+}
+async function renderTickets(){
+ const {data,error}=await db.from("nlrp_v112_tickets").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Support center","Create a support ticket and track your requests.")+
+ `<div class="card"><h3>Open a ticket</h3>${formField("Subject","ticketSubject","What do you need help with?")}${selectField("Category","ticketCategory",["General Support","Account Issue","Department Issue","Staff Report","Technical Issue","Other"].map(x=>({value:x,label:x})))}${formArea("Details","ticketBody","Explain what happened...")}<button class="primary" onclick="createTicket()">Submit ticket</button></div><br>`+
+ `<h3>Your tickets</h3><div class="list">${data?.length?data.map(t=>`<div class="listItem"><strong>${esc(t.subject)}</strong><p>${esc(t.category||"General")} · ${esc(t.body||"")}</p><small>${statusPill(t.status)} · ${safeDate(t.created_at)}</small></div>`).join(""):empty("You have no support tickets.")}</div>`;
+}
+async function createTicket(){
+ const subject=$("ticketSubject").value.trim(),category=$("ticketCategory").value,body=$("ticketBody").value.trim();
+ if(!subject||!body)return toast("Complete the ticket details.");
+ const {error}=await db.from("nlrp_v112_tickets").insert({user_id:user.id,subject,category,body,status:"Open"});
+ if(error)return toast(error.message);
+ toast("Ticket submitted.");navigate("tickets");
+}
+async function renderReports(){
+ const {data,error}=await db.from("nlrp_v112_reports").select("*").eq("submitted_by",user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Reports","Submit a report for staff review.")+
+ `<div class="card"><h3>Submit a report</h3>${formField("Subject","reportSubject","Report title")}${selectField("Report type","reportType",["Community","Staff","Department","Player Conduct","Other"].map(x=>({value:x,label:x})))}${formArea("Details","reportDetails","Provide the relevant details...")}<button class="primary" onclick="submitReport()">Submit report</button></div><br>`+
+ `<div class="list">${data?.length?data.map(r=>`<div class="listItem"><strong>${esc(r.subject)}</strong><p>${esc(r.report_type||"Report")}</p><small>${statusPill(r.status)} · ${safeDate(r.created_at)}</small></div>`).join(""):empty("No reports submitted.")}</div>`;
+}
 async function submitReport(){
- const subject=document.getElementById("reportSubject").value.trim();
- const type=document.getElementById("reportType").value;
- const body=document.getElementById("reportBody").value.trim();
- if(!subject || !body) return notice("Complete the report first.");
- const {error}=await db.from("nlrp_reports").insert({
-  user_id:currentUser.id,
-  subject,
-  report_type:type,
-  body,
-  status:"Pending"
- });
- if(error) return notice("Report failed: "+error.message);
- document.getElementById("reportSubject").value="";
- document.getElementById("reportBody").value="";
- notice("Report submitted.");
+ const subject=$("reportSubject").value.trim(),report_type=$("reportType").value,details=$("reportDetails").value.trim();
+ if(!subject||!details)return toast("Complete the report.");
+ const {error}=await db.from("nlrp_v112_reports").insert({submitted_by:user.id,subject,report_type,details,status:"Pending"});
+ if(error)return toast(error.message);
+ toast("Report submitted.");navigate("reports");
 }
-
+async function renderProfile(){
+ $("pageContent").innerHTML=heading("My profile","Your NLRP Network account information.")+
+ `<div class="card"><h3>${esc(displayName())}</h3><p>@${esc(profile.username||"member")}</p><p>Role: <span class="pill">${esc(roleName())}</span></p><p>Email: ${esc(user.email)}</p><hr><h3>Update display name</h3><input id="newDisplay" value="${esc(profile.display_name||"")}" maxlength="35"><button class="primary" onclick="updateProfile()">Save profile</button></div>`;
+}
+async function updateProfile(){
+ const display_name=$("newDisplay").value.trim();if(!display_name)return toast("Enter a display name.");
+ const {error}=await db.from("nlrp_members").update({display_name}).eq("user_id",user.id);
+ if(error)return toast(error.message);
+ profile.display_name=display_name;$("sideUser").textContent=displayName();$("topUser").textContent=displayName();toast("Profile updated.");renderProfile();
+}
+async function renderNotifications(){
+ const {data,error}=await db.from("nlrp_v112_notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(80);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Notifications","Updates about your NLRP account.")+
+ `<div class="list">${data?.length?data.map(n=>`<div class="listItem"><strong>${esc(n.title||"Notification")}</strong><p>${esc(n.message||n.content||"")}</p><small>${safeDate(n.created_at)} · ${n.is_read?"Read":"Unread"}</small>${!n.is_read?`<div class="cardAction"><button class="secondary" onclick="markNotification('${esc(n.id)}')">Mark as read</button></div>`:""}</div>`).join(""):empty("You have no notifications.")}</div>`;
+}
+async function markNotification(id){
+ const {error}=await db.from("nlrp_v112_notifications").update({is_read:true}).eq("id",id).eq("user_id",user.id);
+ if(error)return toast(error.message);
+ renderNotifications();
+}
+async function renderOwner(){
+ if(!isOwner()){$("pageContent").innerHTML=heading("Owner controls")+`<div class="error">Network Owner access required.</div>`;return}
+ const {data:members,error}=await db.from("nlrp_members").select("user_id,username,display_name,role,role_level").order("display_name").limit(150);
+ if(error)throw error;
+ $("pageContent").innerHTML=heading("Owner controls","Network administration and member management.")+
+ `<div class="notice">Owner actions are protected by database permissions. Do not give anyone owner access unless you trust them completely.</div>`+
+ `<div class="card"><h3>Member role management</h3>${formField("Member user ID","roleUserId","Paste the exact user ID")}${selectField("Role","roleChoice",[{value:"Member",label:"Member"},{value:"Staff",label:"Staff"},{value:"Trainer",label:"Trainer"},{value:"Host",label:"Host"},{value:"Network Owner",label:"Network Owner"}])}<button class="primary" onclick="assignRole()">Update role</button><p class="muted">This requires an authorized database function. If the function is not configured, the update will fail safely.</p></div><br>`+
+ `<div class="card"><h3>Network members</h3><div class="tableWrap"><table><thead><tr><th>Display name</th><th>Username</th><th>Role</th><th>Level</th></tr></thead><tbody>${(members||[]).map(m=>`<tr><td>${esc(m.display_name)}</td><td>${esc(m.username)}</td><td>${esc(m.role)}</td><td>${esc(m.role_level)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
 async function assignRole(){
- const username=document.getElementById("roleUsername").value.trim();
- const role=document.getElementById("newRole").value.trim();
- const level=Number(document.getElementById("newRoleLevel").value);
- if(!username || !role || !Number.isFinite(level)) return notice("Complete all role fields.");
- if(Number(profile.role_level||0)<1000) return notice("Owner access required.");
-
- const {error}=await db.rpc("assign_nlrp_custom_role",{
-  to_name:username,
-  new_role:role
- });
- if(error) return notice("Role update failed: "+error.message);
- notice("Role update request completed.");
- loadMembers();
+ const target=$("roleUserId").value.trim(),role=$("roleChoice").value;
+ if(!target)return toast("Enter a member user ID.");
+ const {error}=await db.rpc("assign_nlrp_custom_role",{target_user_id:target,new_role:role});
+ if(error)return toast("Role update failed: "+error.message);
+ toast("Role updated.");renderOwner();
 }
-
-async function lookupMember(){
- const username=document.getElementById("ownerLookup").value.trim();
- const box=document.getElementById("ownerResult");
- if(!username) return;
- const {data,error}=await db.from("nlrp_members")
-  .select("*")
-  .ilike("username",username)
-  .maybeSingle();
- if(error){box.textContent=error.message;return;}
- if(!data){box.textContent="Member not found.";return;}
- box.textContent=JSON.stringify(data,null,2);
-}
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  document.getElementById("app").style.display="none";
-  document.getElementById("authScreen").style.display="grid";
- }
-});
-
-(async()=>{
- const {data}=await db.auth.getSession();
- if(data.session) await startApp();
-})();
+db.auth.getSession().then(({data})=>{session=data.session;startApp()});
+db.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(newSession){startApp()}else{showAuth()}});
 </script>
 </body>
 </html>
