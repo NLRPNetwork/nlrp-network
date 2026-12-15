@@ -882,6 +882,118 @@ async function loadEcoHistory(){
 }
 
 window.renderEconomy=renderEconomy;
+// NLRP ECONOMY SHOP + INVENTORY
+
+window.ecoTab = "shop";
+
+window.renderEconomy = async function(){
+ const main = document.querySelector("main");
+ if(!main) return toast("Page container not found.");
+
+ main.innerHTML = `
+ <section style="padding:22px;max-width:1000px;margin:auto">
+  <h1>NLRP Economy</h1>
+  <p>Banking, shopping and your owned items.</p>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0">
+   <button onclick="ecoShowTab('shop')">Marketplace</button>
+   <button onclick="ecoShowTab('inventory')">My Inventory</button>
+   <button onclick="ecoShowTab('bank')">Banking</button>
+  </div>
+
+  <div id="ecoContent">Loading...</div>
+ </section>`;
+
+ await ecoShowTab(window.ecoTab);
+};
+
+window.ecoShowTab = async function(tab){
+ window.ecoTab=tab;
+ const area=document.getElementById("ecoContent");
+ if(!area)return;
+
+ area.innerHTML="Loading...";
+
+ if(tab==="shop"){
+  const {data,error}=await db.from("nlrp_econ_catalog")
+   .select("*").eq("active",true).order("category");
+
+  if(error){area.textContent=error.message;return;}
+
+  area.innerHTML=`
+   <h2>Marketplace</h2>
+   <p>Browse available NLRP products.</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+   ${(data||[]).map(p=>`
+    <div style="background:#202938;padding:18px;border-radius:12px">
+     <h3>${ecoEscape(p.name)}</h3>
+     <p>${ecoEscape(p.description||"No description")}</p>
+     <p>Category: ${ecoEscape(p.category)}</p>
+     <h3>$${Number(p.price).toLocaleString()}</h3>
+     <p>Stock: ${p.stock===null?"Unlimited":p.stock}</p>
+     <button onclick="ecoBuy('${p.id}')">Purchase</button>
+    </div>
+   `).join("")||"No products available yet."}
+   </div>`;
+ }
+
+ if(tab==="inventory"){
+  const {data,error}=await db.from("nlrp_econ_owned_items")
+   .select("quantity,acquired_at,catalog_id,nlrp_econ_catalog(name,category,description)")
+   .order("acquired_at",{ascending:false});
+
+  if(error){area.textContent=error.message;return;}
+
+  area.innerHTML=`
+   <h2>My Inventory</h2>
+   ${(data||[]).map(item=>`
+    <div style="background:#202938;padding:15px;border-radius:10px;margin:10px 0">
+     <h3>${ecoEscape(item.nlrp_econ_catalog?.name||"Unknown item")}</h3>
+     <p>Category: ${ecoEscape(item.nlrp_econ_catalog?.category||"Unknown")}</p>
+     <p>Quantity: ${item.quantity}</p>
+    </div>
+   `).join("")||"You don't own any items yet."}`;
+ }
+
+ if(tab==="bank"){
+  const {data:{user}}=await db.auth.getUser();
+  const {data,error}=await db.from("nlrp_members")
+   .select("cash_balance,bank_balance")
+   .eq("user_id",user.id).single();
+
+  if(error){area.textContent=error.message;return;}
+
+  area.innerHTML=`
+   <h2>Banking</h2>
+   <h3>Cash: $${Number(data.cash_balance).toLocaleString()}</h3>
+   <h3>Bank: $${Number(data.bank_balance).toLocaleString()}</h3>
+   <input id="ecoAmount" type="number" min="1" placeholder="Amount">
+   <button onclick="ecoAction('deposit')">Deposit</button>
+   <button onclick="ecoAction('withdraw')">Withdraw</button>
+   <h3>Transfer Money</h3>
+   <input id="ecoRecipient" placeholder="Username">
+   <button onclick="ecoAction('transfer')">Transfer</button>`;
+ }
+};
+
+window.ecoBuy = async function(id){
+ const result=await db.rpc("nlrp_econ_purchase",{
+  product_id_input:id,
+  quantity_input:1,
+  payment_method_input:"bank"
+ });
+
+ if(result.error)return toast(result.error.message);
+
+ toast("Purchase successful!");
+ await ecoShowTab("inventory");
+};
+
+window.ecoEscape = function(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+};
 </script>
 </body>
 </html>
