@@ -793,6 +793,95 @@ async function reviewTraining(id,status){
 }
 db.auth.getSession().then(({data})=>{session=data.session;startApp()});
 db.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(newSession){startApp()}else{showAuth()}});
+db.auth.getSession().then(({data})=>{session=data.session;startApp()});
+// NLRP ECONOMY QUICK ADD
+async function renderEconomy(){
+ const {data:{user}} = await db.auth.getUser();
+ if(!user) return showAuth();
+
+ const {data:member,error} = await db
+  .from("nlrp_members")
+  .select("cash_balance,bank_balance,username")
+  .eq("user_id",user.id)
+  .single();
+
+ if(error) return toast(error.message);
+
+ document.querySelector("main")?.replaceChildren();
+
+ const main=document.querySelector("main");
+ if(!main) return toast("Main page container not found.");
+
+ main.innerHTML=`
+ <section style="padding:24px;max-width:900px;margin:auto">
+  <h1>NLRP Economy</h1>
+  <p>Manage your roleplay money.</p>
+  <div style="display:flex;gap:15px;flex-wrap:wrap">
+   <div style="padding:20px;background:#202938;border-radius:12px;flex:1">
+    <h3>Cash</h3><h2 id="ecoCash">$${Number(member.cash_balance||0).toLocaleString()}</h2>
+   </div>
+   <div style="padding:20px;background:#202938;border-radius:12px;flex:1">
+    <h3>Bank</h3><h2 id="ecoBank">$${Number(member.bank_balance||0).toLocaleString()}</h2>
+   </div>
+  </div>
+  <h2>Banking</h2>
+  <input id="ecoAmount" type="number" min="1" placeholder="Amount">
+  <button onclick="ecoAction('deposit')">Deposit</button>
+  <button onclick="ecoAction('withdraw')">Withdraw</button>
+  <h2>Transfer Money</h2>
+  <input id="ecoRecipient" placeholder="Recipient username">
+  <button onclick="ecoAction('transfer')">Send Money</button>
+  <h2>Transaction History</h2>
+  <div id="ecoHistory">Loading...</div>
+ </section>`;
+
+ await loadEcoHistory();
+}
+
+async function ecoAction(action){
+ const amount=Number(document.getElementById("ecoAmount")?.value);
+ if(!Number.isSafeInteger(amount)||amount<=0)
+  return toast("Enter a valid amount.");
+
+ let result;
+
+ if(action==="deposit"){
+  result=await db.rpc("nlrp_econ_deposit",{amount_input:amount});
+ }else if(action==="withdraw"){
+  result=await db.rpc("nlrp_econ_withdraw",{amount_input:amount});
+ }else{
+  const recipient=document.getElementById("ecoRecipient")?.value.trim();
+  if(!recipient)return toast("Enter a username.");
+  result=await db.rpc("nlrp_econ_transfer",{
+   recipient_username:recipient,
+   amount_input:amount
+  });
+ }
+
+ if(result.error)return toast(result.error.message);
+ toast("Transaction successful.");
+ renderEconomy();
+}
+
+async function loadEcoHistory(){
+ const {data:{user}}=await db.auth.getUser();
+ const {data,error}=await db.from("nlrp_v112_transactions")
+  .select("amount,description,created_at")
+  .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
+  .order("created_at",{ascending:false})
+  .limit(20);
+
+ const target=document.getElementById("ecoHistory");
+ if(!target)return;
+ if(error){target.textContent=error.message;return;}
+
+ target.innerHTML=(data||[]).map(t=>`
+  <p>${t.description||"Transaction"} · $${Number(t.amount).toLocaleString()}
+  · ${new Date(t.created_at).toLocaleDateString()}</p>
+ `).join("")||"No transactions yet.";
+}
+
+window.renderEconomy=renderEconomy;
 </script>
 </body>
 </html>
